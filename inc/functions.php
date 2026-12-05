@@ -38,47 +38,41 @@ function skroutz_init_gateway_class() {
 //αρχικό πλαγίν
 
 function skroutz_smart_cart_order_process_order( $skroutz_order_data ) {
-$unique_id = get_option( 'wc_settings_tab_wpslash_smart_cart_unique_id', 'id' );
-$unique_id_custom_field = get_option( 'wc_settings_tab_wpslash_smart_cart_unique_id_custom_field', '' );
+	$unique_id = get_option( 'wc_settings_tab_wpslash_smart_cart_unique_id', 'id' );
+	$unique_id_custom_field = get_option( 'wc_settings_tab_wpslash_smart_cart_unique_id_custom_field', '' );
 
-$order = array();
-//$order["address"]["first_name"] = "Skroutz";
-//$order["address"]["last_name"] = "Order";
-$default_order_status = str_replace('wc-', '', get_option( 'wc_settings_tab_wpslash_smart_cart_not_accepted_status', 'wc-on-hold' ));
+	$order = array();
 
+	$default_order_status = str_replace('wc-', '', get_option( 'wc_settings_tab_wpslash_smart_cart_not_accepted_status', 'wc-on-hold' ));
 
+	$order['address']['first_name'] = $skroutz_order_data['order']['customer']['first_name'];
+	$order['address']['last_name'] = $skroutz_order_data['order']['customer']['last_name'];
+	$order['address']['address_1'] = $skroutz_order_data['order']['customer']['address']['street_name'] . ' ' . $skroutz_order_data['order']['customer']['address']['street_number'];
+	$order['address']['city'] = $skroutz_order_data['order']['customer']['address']['city'];
+	$order['address']['postcode'] = $skroutz_order_data['order']['customer']['address']['zip'];
+	$order['skroutz_data']['code'] = $skroutz_order_data['order']['code'];
+	$order['order_status'] = $default_order_status;
+	$order['skroutz_data']['accept_options'] = $skroutz_order_data['order']['accept_options'];
+	$order['skroutz_data']['reject_options'] = $skroutz_order_data['order']['reject_options'];
+	$order['skroutz_data']['skroutz_line_items'] = $skroutz_order_data['order']['line_items'];
 
-$order['address']['first_name'] = $skroutz_order_data['order']['customer']['first_name'];
-$order['address']['last_name'] = $skroutz_order_data['order']['customer']['last_name'];
-$order['address']['address_1'] = $skroutz_order_data['order']['customer']['address']['street_name'] . ' ' . $skroutz_order_data['order']['customer']['address']['street_number'];
-$order['address']['city'] = $skroutz_order_data['order']['customer']['address']['city'];
-$order['address']['postcode'] = $skroutz_order_data['order']['customer']['address']['zip'];
-$order['skroutz_data']['code'] = $skroutz_order_data['order']['code'];
-$order['order_status'] = $default_order_status;
-$order['skroutz_data']['accept_options'] = $skroutz_order_data['order']['accept_options'];
-$order['skroutz_data']['reject_options'] = $skroutz_order_data['order']['reject_options'];
-$order['skroutz_data']['skroutz_line_items'] = $skroutz_order_data['order']['line_items'];
+	$order['skroutz_data']['fulfilled_by_skroutz'] = $skroutz_order_data['order']['fulfilled_by_skroutz'];
+	$order['skroutz_data']['pickup_window'] = $skroutz_order_data['order']['pickup_window'];
+	$order['skroutz_data']['pickup_window'] = $skroutz_order_data['order']['pickup_window'];
+	$order['skroutz_data']['expires_at'] = $skroutz_order_data['order']['expires_at'];
+	$order['skroutz_data']['courier'] = $skroutz_order_data['order']['courier'];
+	$order['skroutz_data']['state'] = $skroutz_order_data['order']['state'];
 
-$order['skroutz_data']['fulfilled_by_skroutz'] = $skroutz_order_data['order']['fulfilled_by_skroutz'];
-$order['skroutz_data']['pickup_window'] = $skroutz_order_data['order']['pickup_window'];
-$order['skroutz_data']['pickup_window'] = $skroutz_order_data['order']['pickup_window'];
-$order['skroutz_data']['expires_at'] = $skroutz_order_data['order']['expires_at'];
-$order['skroutz_data']['courier'] = $skroutz_order_data['order']['courier'];
-$order['skroutz_data']['state'] = $skroutz_order_data['order']['state'];
+	$order['skroutz_data']['courier_voucher'] = $skroutz_order_data['order']['courier_voucher'];
+	$order['skroutz_data']['courier_tracking_codes'] = $skroutz_order_data['order']['courier_tracking_codes'];
+	$order['skroutz_data']['courier_tracking_codes_imploded'] = implode(',', $skroutz_order_data['order']['courier_tracking_codes']);
+	$order['invoice'] = $skroutz_order_data['order']['invoice'];
+	$order['gift_wrap'] = $skroutz_order_data['order']['gift_wrap'];
 
-$order['skroutz_data']['courier_voucher'] = $skroutz_order_data['order']['courier_voucher'];
-$order['skroutz_data']['courier_tracking_codes'] = $skroutz_order_data['order']['courier_tracking_codes'];
-$order['skroutz_data']['courier_tracking_codes_imploded'] = implode(',', $skroutz_order_data['order']['courier_tracking_codes']);
-$order['invoice'] = $skroutz_order_data['order']['invoice'];
-$order['gift_wrap'] = $skroutz_order_data['order']['gift_wrap'];
-
-$order['street_name'] = $skroutz_order_data['order']['customer']['address']['street_name'];
-$order['street_number'] = $skroutz_order_data['order']['customer']['address']['street_number'];
-
+	$order['street_name'] = $skroutz_order_data['order']['customer']['address']['street_name'];
+	$order['street_number'] = $skroutz_order_data['order']['customer']['address']['street_number'];
 
 	if (true ==$order['invoice']) {
-	
-
 		$order['invoice_company'] = $skroutz_order_data['order']['invoice_details']['company'];
 		$order['invoice_profession'] = $skroutz_order_data['order']['invoice_details']['profession'];
 		$order['invoice_vat'] = $skroutz_order_data['order']['invoice_details']['vat_number'];
@@ -102,15 +96,12 @@ $order['street_number'] = $skroutz_order_data['order']['customer']['address']['s
 
 	}
 
-$order['changes'] = $skroutz_order_data['changes'];
+	$order['changes'] = $skroutz_order_data['changes'];
 
-
+	$order['order_comments'] = '';
 	foreach ($skroutz_order_data['order']['line_items'] as $item) {
 		if ('id' == $unique_id) {
-
-	
-		 $product_id = $item['shop_uid'];
-
+		 	$product_id = $item['shop_uid'];
 			if ('yes' == get_option('we_skroutz_xml_color_id_parent_id', null)) {
 				if (strpos($product_id, '-') !== false) {
 						  $product_id_exploded =  explode('-', $product_id);
@@ -120,15 +111,13 @@ $order['changes'] = $skroutz_order_data['changes'];
 						  $item['size']['shop_value'] = $attribute_term->name;
 				}
 			}
-		$product = wc_get_product($product_id);
-
+			$product = wc_get_product($product_id);
 
 			if ($product->is_type('variable')) {
-				  $size_found = false;
+				$size_found = false;
 
 				if (array_key_exists('size', $item)) {
-					 $selected_size_attribute = $item['size']['shop_value'];
-
+					$selected_size_attribute = $item['size']['shop_value'];
 					$variations = $product->get_available_variations();
 
 					//fix 1 variation variable issue
@@ -136,7 +125,6 @@ $order['changes'] = $skroutz_order_data['changes'];
 						$variation_id = $variations[0]['variation_id'];
 						$product_id = $variation_id;
 					} else {
-
 
 						foreach ($product->get_available_variations() as $child ) {
 							foreach ($child['attributes'] as $key => $value ) {
@@ -164,24 +152,18 @@ $order['changes'] = $skroutz_order_data['changes'];
 				}
 			}
 
-
-		 $item_processed = array( 'id'=>$product_id, 'quantity'=> ( $item['quantity'] ), 'price'=>$item['unit_price'] );
-		$order['items'][] = $item_processed ;
-
-
+		 	$item_processed = array( 'id'=>$product_id, 'quantity'=> ( $item['quantity'] ), 'price'=>$item['unit_price'] );
+			$order['items'][] = $item_processed ;
 		}
 		if ('mpn' ==  $unique_id) {
-		 $product_id = wc_get_product_id_by_sku($item['shop_uid']);
-		 $product = wc_get_product($product_id);
-		 $args = array();
+		 	$product_id = wc_get_product_id_by_sku($item['shop_uid']);
+		 	$product = wc_get_product($product_id);
+		 	$args = array();
 			if ($product->is_type('variable')) {
 				$size_found = false;
 
 				if (array_key_exists('size', $item)) {
-					 $selected_size_attribute = $item['size']['shop_value'];
-
-	   
-
+					$selected_size_attribute = $item['size']['shop_value'];
 
 					foreach ($product->get_available_variations() as $child ) {
 						foreach ($child['attributes'] as $key => $value ) {
@@ -189,13 +171,11 @@ $order['changes'] = $skroutz_order_data['changes'];
 							$attr_name = get_taxonomy( $taxonomy )->labels->singular_name; // Attribute name
 							$term_name = get_term_by( 'slug', $value, $taxonomy )->name; // Value name
 
-
 							if ( $term_name == $selected_size_attribute ) {
 
 								$size_found = true;
 								break;
 							}
-
 						}
 						if ($size_found ) {
 							$variation_id = $child['variation_id']; // Get and set the varition ID
@@ -203,35 +183,21 @@ $order['changes'] = $skroutz_order_data['changes'];
 							break; // we stop the loop
 						}
 					}
-			   
-
-
 				}
 			}
-
-
-		$item_processed = array( 'id'=>$product_id, 'quantity'=> ( $item['quantity'] ), 'args'=> $args, 'price'=>$item['unit_price'] );
-		$order['items'][] = $item_processed ;
-
-
+			$item_processed = array( 'id'=>$product_id, 'quantity'=> ( $item['quantity'] ), 'args'=> $args, 'price'=>$item['unit_price'] );
+			$order['items'][] = $item_processed ;
 		}
-
-
 		if ('custom_field' ==  $unique_id) {
-		 $product_id = skroutz_get_product_id_by_custom_field($item['shop_uid']);
-		 $product = wc_get_product($product_id);
-			if ($product) {
-			
-		
-			$args = array();
+		 	$product_id = skroutz_get_product_id_by_custom_field($item['shop_uid']);
+		 	$product = wc_get_product($product_id);
+			if ($product) {		
+				$args = array();
 				if ($product->is_type('variable')) {
 					$size_found = false;
 
 					if (array_key_exists('size', $item)) {
 						$selected_size_attribute = $item['size']['shop_value'];
-
-	   
-
 
 						foreach ($product->get_available_variations() as $child ) {
 							foreach ($child['attributes'] as $key => $value ) {
@@ -253,22 +219,15 @@ $order['changes'] = $skroutz_order_data['changes'];
 								 break; // we stop the loop
 							}
 						}
-			   
-
-
 					}
 				}
-
-
-		   $item_processed = array( 'id'=>$product_id, 'quantity'=> ( $item['quantity'] ), 'args'=> $args );
+		   $item_processed = array( 'id'=>$product_id, 'quantity'=> ( $item['quantity'] ), 'price'=>$item['unit_price'], 'args'=> $args );
 		   $order['items'][] = $item_processed ;
 			}
-
 		}
-
-
+		$order['order_comments'] .= isset($item['extra_info']) ? $item["product_name"].': '.$item['extra_info']."\n" : "";
 	}
-return $order;
+	return $order;
 }
 
 
@@ -455,7 +414,7 @@ $orders = array();
 	 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_code', $data['skroutz_data']['code'] );
 	 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_accept_options', json_encode($data['skroutz_data']['accept_options']) );    
 	 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_reject_options', json_encode($data['skroutz_data']['reject_options']) );    
-	 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_line_items', json_encode($data['skroutz_data']['skorutz_line_items']) );    
+	 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_line_items', json_encode($data['skroutz_data']['skroutz_line_items']) );    
 
 	 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_expires_at', $data['skroutz_data']['expires_at'] );    
 
@@ -604,18 +563,13 @@ function skroutz_smart_cart_update_order( $data ) {
 				}
 				if ('cancelled' == $values['new']) {
 						$order->update_status( 'cancelled' );
-
-
 				}
 				if ('rejected' == $values['new']) {
-						$order->update_status( 'cancelled', esc_html_e('Order has been Rejected from Skroutz', 'skroutz-marketplace-xml-for-woocommerce') );
-
-
+						$order->update_status( 'cancelled', esc_html__('Order has been Rejected from Skroutz', 'skroutz-marketplace-xml-for-woocommerce') );
 				}
 
-					 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_state', $values['new'] );
+				$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_state', $values['new'] );
 
- 
 			}
 			if (is_array($values['new'])) {
 				$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_' . $changed_key . '_imploded', implode(',', $values['new']) );
@@ -906,6 +860,7 @@ $products = wc_get_products($args);
 	if (!empty($products)) {
 		return $products[0]->get_id();
 	}
+	return 0;
 }
-return 0;
+
 ?>
