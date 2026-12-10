@@ -320,7 +320,232 @@ function skroutz_smart_cart_parse_payout_csv( $raw_content ) {
 		return array();
 	}
 
-	// Default positional mapping matching Skroutz payout CSV (columns A..S / 0..18).
+	return skroutz_smart_cart_parse_payout_rows( $csv_rows );
+}
+
+/**
+ * Convert an Excel cell reference (e.g. "A1", "S10", "AA3") to a zero-based column index.
+ *
+ * @param string $cell_ref Excel cell reference.
+ * @return int Zero-based column index.
+ */
+function skroutz_smart_cart_xlsx_col_to_index( $cell_ref ) {
+	if ( ! preg_match( '/^([A-Za-z]+)/', (string) $cell_ref, $matches ) ) {
+		return -1;
+	}
+
+	$letters = strtoupper( $matches[1] );
+	$index   = 0;
+	$len     = strlen( $letters );
+	for ( $i = 0; $i < $len; $i++ ) {
+		$index = ( $index * 26 ) + ( ord( $letters[ $i ] ) - ord( 'A' ) + 1 );
+	}
+
+	return $index - 1;
+}
+
+/**
+ * Parse a Skroutz weekly payout .xlsx (or .zip containing .xlsx/.csv) into structured per-order rows.
+ *
+ * @param string $raw_content Raw binary file content.
+ * @return array<int, array<string, mixed>>
+ */
+function skroutz_smart_cart_parse_payout_xlsx( $raw_content ) {
+	if ( ! class_exists( 'ZipArchive' ) || ! function_exists( 'simplexml_load_string' ) ) {
+		return array();
+	}
+
+	$tmp_file = tempnam( sys_get_temp_dir(), 'skroutz_payout_' );
+	if ( false === $tmp_file ) {
+		return array();
+	}
+
+	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+	if ( false === file_put_contents( $tmp_file, (string) $raw_content ) ) {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+		@unlink( $tmp_file );
+		return array();
+	}
+
+	$zip = new ZipArchive();
+	if ( true !== $zip->open( $tmp_file ) ) {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+		@unlink( $tmp_file );
+		return array();
+	}
+
+	try {
+		$sheet_names = array();
+		for ( $i = 0; $i < $zip->numFiles; $i++ ) {
+			$entry_name = $zip->getNameIndex( $i );
+			if ( preg_match( '#^xl/worksheets/sheet\d+\.xml$#i', $entry_name ) ) {
+				$sheet_names[] = $entry_name;
+			}
+		}
+
+		// Standard .xlsx workbook.
+		if ( ! empty( $sheet_names ) ) {
+			natsort( $sheet_names );
+
+			$shared_strings = array();
+			$ss_xml         = $zip->getFromName( 'xl/sharedStrings.xml' );
+			if ( false !== $ss_xml ) {
+				$prev_err = libxml_use_internal_errors( true );
+				$ss_doc   = simplexml_load_string( $ss_xml );
+				libxml_clear_errors();
+				libxml_use_internal_errors( $prev_err );
+
+				if ( false !== $ss_doc ) {
+					$namespaces = $ss_doc->getNamespaces( true );
+					$ns         = isset( $namespaces[''] ) ? $namespaces[''] : '';
+					$si_nodes   = $ns ? $ss_doc->children( $ns )->si : $ss_doc->si;
+					foreach ( $si_nodes as $si ) {
+						$t_nodes = $si->xpath( './/*[local-name()="t"]' );
+						$text    = '';
+						if ( is_array( $t_nodes ) ) {
+							foreach ( $t_nodes as $t_node ) {
+								$text .= (string) $t_node;
+							}
+						}
+						$shared_strings[] = $text;
+					}
+				}
+			}
+
+			foreach ( $sheet_names as $sheet_name ) {
+				$sheet_xml = $zip->getFromName( $sheet_name );
+				if ( false === $sheet_xml ) {
+					continue;
+				}
+
+				$prev_err  = libxml_use_internal_errors( true );
+				$sheet_doc = simplexml_load_string( $sheet_xml );
+				libxml_clear_errors();
+				libxml_use_internal_errors( $prev_err );
+
+				if ( false === $sheet_doc ) {
+					continue;
+				}
+
+				$namespaces = $sheet_doc->getNamespaces( true );
+				$ns         = isset( $namespaces[''] ) ? $namespaces[''] : '';
+				$root_nodes = $ns ? $sheet_doc->children( $ns ) : $sheet_doc;
+
+				if ( ! isset( $root_nodes->sheetData->row ) ) {
+					continue;
+				}
+
+				$table_rows = array();
+				foreach ( $root_nodes->sheetData->row as $row_node ) {
+					$row_cells = array();
+					$max_col   = -1;
+					$seq_col   = 0;
+
+					$cell_nodes = $ns ? $row_node->children( $ns )->c : $row_node->c;
+					foreach ( $cell_nodes as $cell ) {
+						$attrs   = $cell->attributes();
+						$ref     = isset( $attrs['r'] ) ? (string) $attrs['r'] : '';
+						$col_idx = ( '' !== $ref ) ? skroutz_smart_cart_xlsx_col_to_index( $ref ) : $seq_col;
+						if ( $col_idx < 0 ) {
+							$col_idx = $seq_col;
+						}
+						$seq_col = $col_idx + 1;
+
+						$type       = isset( $attrs['t'] ) ? (string) $attrs['t'] : '';
+						$cell_child = $ns ? $cell->children( $ns ) : $cell;
+						$val        = '';
+
+						if ( 's' === $type ) {
+							$ss_idx = isset( $cell_child->v ) ? (int) $cell_child->v : -1;
+							$val    = isset( $shared_strings[ $ss_idx ] ) ? $shared_strings[ $ss_idx ] : '';
+						} elseif ( 'inlineStr' === $type ) {
+							$t_nodes = $cell->xpath( './/*[local-name()="t"]' );
+							if ( is_array( $t_nodes ) ) {
+								foreach ( $t_nodes as $t_node ) {
+									$val .= (string) $t_node;
+								}
+							}
+						} elseif ( isset( $cell_child->v ) ) {
+							$val = (string) $cell_child->v;
+						}
+
+						$row_cells[ $col_idx ] = $val;
+						if ( $col_idx > $max_col ) {
+							$max_col = $col_idx;
+						}
+					}
+
+					if ( $max_col >= 0 ) {
+						$dense_row = array();
+						for ( $c = 0; $c <= $max_col; $c++ ) {
+							$dense_row[] = isset( $row_cells[ $c ] ) ? $row_cells[ $c ] : '';
+						}
+						$table_rows[] = $dense_row;
+					}
+				}
+
+				if ( ! empty( $table_rows ) ) {
+					$parsed = skroutz_smart_cart_parse_payout_rows( $table_rows );
+					if ( ! empty( $parsed ) ) {
+						return $parsed;
+					}
+				}
+			}
+
+			return array();
+		}
+
+		// Plain .zip archive containing an embedded .xlsx, .csv, or .txt file.
+		for ( $i = 0; $i < $zip->numFiles; $i++ ) {
+			$entry_name = $zip->getNameIndex( $i );
+			$ext        = strtolower( pathinfo( $entry_name, PATHINFO_EXTENSION ) );
+			if ( in_array( $ext, array( 'xlsx', 'csv', 'txt' ), true ) ) {
+				$entry_content = $zip->getFromIndex( $i );
+				if ( false !== $entry_content && '' !== $entry_content ) {
+					$parsed = skroutz_smart_cart_parse_payout_file( $entry_content, $entry_name );
+					if ( ! empty( $parsed ) ) {
+						return $parsed;
+					}
+				}
+			}
+		}
+
+		return array();
+	} finally {
+		$zip->close();
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+		@unlink( $tmp_file );
+	}
+}
+
+/**
+ * Parse a Skroutz weekly payout file (.xlsx, .zip, or .csv/.txt) into structured per-order rows.
+ *
+ * @param string $raw_content Raw file bytes.
+ * @param string $filename    Original filename.
+ * @return array<int, array<string, mixed>>
+ */
+function skroutz_smart_cart_parse_payout_file( $raw_content, $filename = '' ) {
+	$ext = strtolower( pathinfo( (string) $filename, PATHINFO_EXTENSION ) );
+	if ( 0 === strpos( (string) $raw_content, "PK\x03\x04" ) || in_array( $ext, array( 'xlsx', 'zip' ), true ) ) {
+		return skroutz_smart_cart_parse_payout_xlsx( $raw_content );
+	}
+
+	return skroutz_smart_cart_parse_payout_csv( $raw_content );
+}
+
+/**
+ * Extract structured per-order payout rows from a 2D table of cell strings.
+ *
+ * @param array<int, array<int, string>> $table_rows Parsed 2D table rows.
+ * @return array<int, array<string, mixed>>
+ */
+function skroutz_smart_cart_parse_payout_rows( $table_rows ) {
+	if ( empty( $table_rows ) ) {
+		return array();
+	}
+
+	// Default positional mapping matching Skroutz payout spreadsheet (columns A..S / 0..18).
 	$col_map = array(
 		'order_code'              => 0,
 		'products_cost'           => 5,
@@ -358,7 +583,7 @@ function skroutz_smart_cart_parse_payout_csv( $raw_content ) {
 	);
 
 	$header_row_index = null;
-	foreach ( $csv_rows as $idx => $cols ) {
+	foreach ( $table_rows as $idx => $cols ) {
 		$first_norm = isset( $cols[0] ) ? skroutz_smart_cart_normalize_csv_header( $cols[0] ) : '';
 		if ( in_array( $first_norm, $header_aliases['order_code'], true ) ) {
 			$header_row_index = $idx;
@@ -378,7 +603,7 @@ function skroutz_smart_cart_parse_payout_csv( $raw_content ) {
 	$extra_fee_keys = array_keys( skroutz_smart_cart_get_payout_fee_labels() );
 	$parsed_rows    = array();
 
-	foreach ( $csv_rows as $idx => $cols ) {
+	foreach ( $table_rows as $idx => $cols ) {
 		if ( null !== $header_row_index && $idx <= $header_row_index ) {
 			continue;
 		}
@@ -468,11 +693,11 @@ function skroutz_smart_cart_find_order_id_by_code( $skroutz_code ) {
  * @return array<string, mixed>|WP_Error
  */
 function skroutz_smart_cart_process_payout_csv( $raw_content, $filename = 'skroutz_payout.csv', $meta = array() ) {
-	$rows = skroutz_smart_cart_parse_payout_csv( $raw_content );
+	$rows = skroutz_smart_cart_parse_payout_file( $raw_content, $filename );
 	if ( empty( $rows ) ) {
 		return new WP_Error(
 			'skroutz_empty_csv',
-			__( 'Δεν βρέθηκαν έγκυρες γραμμές παραγγελιών στο αρχείο CSV.', 'skroutz-marketplace-xml-for-woocommerce' ),
+			__( 'Δεν βρέθηκαν έγκυρες γραμμές παραγγελιών στο αρχείο εκκαθάρισης.', 'skroutz-marketplace-xml-for-woocommerce' ),
 			array( 'status' => 400 )
 		);
 	}
@@ -586,8 +811,9 @@ const SKROUTZ_CONFIG = {
 
 // Κεντρική συνάρτηση: Βάλτε Time-driven Trigger (π.χ. ανά 1 ώρα ή 1 φορά την ημέρα)
 function syncSkroutzPayouts() {
-  const searchQuery = \'subject:"Πραγματοποιήθηκε πληρωμή για τις ολοκληρωμένες παραγγελίες σας!" has:attachment -label:\' + SKROUTZ_CONFIG.LABEL_NAME;
+  const searchQuery = \'subject:"Πραγματοποιήθηκε πληρωμή για τις ολοκληρωμένες παραγγελίες σας" has:attachment -label:\' + SKROUTZ_CONFIG.LABEL_NAME;
   const threads = GmailApp.search(searchQuery, 0, 10);
+  Logger.log("[Skroutz Payout] Βρέθηκαν threads: " + threads.length + " (query: " + searchQuery + ")");
   if (threads.length === 0) return;
 
   let label = GmailApp.getUserLabelByName(SKROUTZ_CONFIG.LABEL_NAME);
@@ -603,16 +829,18 @@ function syncSkroutzPayouts() {
     for (let m = 0; m < messages.length; m++) {
       const message = messages[m];
       const attachments = message.getAttachments();
+      Logger.log("[Skroutz Payout] Email: " + message.getSubject() + " | Συνημμένα: " + attachments.length);
 
       for (let a = 0; a < attachments.length; a++) {
         const attachment = attachments[a];
-        const name = attachment.getName().toLowerCase();
+        const origName = attachment.getName();
+        const name = origName.toLowerCase();
 
-        if (name.endsWith(".csv") || name.endsWith(".txt")) {
-          Logger.log("[Skroutz Payout] Αποστολή αρχείου: " + attachment.getName());
+        if (name.endsWith(".xlsx") || name.endsWith(".csv") || name.endsWith(".txt") || name.endsWith(".zip")) {
+          Logger.log("[Skroutz Payout] Αποστολή αρχείου: " + origName);
 
           const payload = {
-            filename: attachment.getName(),
+            filename: origName,
             sender: message.getFrom(),
             content: Utilities.base64Encode(attachment.getBytes()),
             encoding: "base64",
@@ -636,14 +864,17 @@ function syncSkroutzPayouts() {
               threadHandled = true;
             }
           } catch (err) {
-            Logger.log("[Skroutz Payout] Σφάλμα: " + err.toString());
+            Logger.log("[Skroutz Payout] Σφάλμα αποστολής: " + err.toString());
           }
+        } else {
+          Logger.log("[Skroutz Payout] Παράλειψη συνημμένου (μη υποστηριζόμενη κατάληξη): " + origName);
         }
       }
     }
 
     if (threadHandled) {
       thread.addLabel(label);
+      Logger.log("[Skroutz Payout] Προστέθηκε ετικέτα: " + SKROUTZ_CONFIG.LABEL_NAME);
     }
   }
 }';
