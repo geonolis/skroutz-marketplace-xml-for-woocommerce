@@ -296,3 +296,36 @@ a.button.skroutz-toggle-invoice-order {
 span.img-wrapper a:hover {
 	color: black;
 }
+
+.skroutz-commission {
+	display: inline-block;
+	font-size: 11px;
+	line-height: 1.25;
+	color: #555;
+}
+
+.skroutz-paid-badge {
+	display: inline-block;
+	background: #e7f5ea;
+	color: #155724;
+	border: 1px solid #b7dfb9;
+	padding: 0 5px;
+	border-radius: 3px;
+	font-size: 10.5px;
+	font-weight: 600;
+	line-height: 14px;
+	margin-right: 2px;
+}
+
+.skroutz-extra-fees,
+.skroutz-payout-amount {
+	display: block;
+	font-size: 11px;
+	line-height: 1.25;
+	color: #444;
+}
+
+.skroutz-payout-amount {
+	font-weight: 600;
+	color: #155724;
+}

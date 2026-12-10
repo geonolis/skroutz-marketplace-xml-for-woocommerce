@@ -62,6 +62,91 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 		woocommerce_admin_fields( skroutz_smart_cart_tab_content_get_settings() );
 		woocommerce_admin_fields( skroutz_smart_cart_xml_content_get_settings() );
+
+		if ( isset( $_GET['section'] ) && 'smart_cart' === $_GET['section'] && function_exists( 'skroutz_smart_cart_get_payout_gas_code' ) ) {
+			$payout_enabled  = skroutz_smart_cart_is_payout_sync_enabled();
+			$payout_last_log = get_option( 'wpslash_skroutz_smart_cart_payout_last_log', array() );
+			$payout_gas_code = skroutz_smart_cart_get_payout_gas_code();
+			?>
+			<div style="background: #fdfdfd; border: 1px solid #ccd0d4; padding: 18px 22px; border-radius: 4px; margin: 15px 0; box-sizing: border-box;">
+				<h3 style="margin-top: 0; color: #005aa4; font-size: 14px;">
+					<span class="dashicons dashicons-google" style="vertical-align: middle; margin-right: 4px;"></span>
+					<?php esc_html_e( 'Google Apps Script (Gmail CSV -> WooCommerce Webhook)', 'skroutz-marketplace-xml-for-woocommerce' ); ?>
+				</h3>
+
+				<p style="font-size: 13px; line-height: 1.5; color: #555; margin-bottom: 10px;">
+					<?php esc_html_e( 'Αναζητά αυτόματα στο Gmail το εβδομαδιαίο email του Skroutz με θέμα «Πραγματοποιήθηκε πληρωμή για τις ολοκληρωμένες παραγγελίες σας!» και αποστέλλει το συνημμένο αρχείο CSV στο παραπάνω Webhook URL. Αφού σταλεί επιτυχώς, εφαρμόζει την ετικέτα «Skroutz-Payout-Processed» ώστε να μην επαναλαμβάνεται.', 'skroutz-marketplace-xml-for-woocommerce' ); ?>
+				</p>
+
+				<?php if ( ! $payout_enabled ) : ?>
+					<div style="background: #fff8e5; border-left: 4px solid #ffb900; padding: 8px 12px; margin-bottom: 12px; font-size: 12px; color: #555;">
+						<?php esc_html_e( 'Σημείωση: Ενεργοποιήστε την επιλογή «Ενημέρωση Πληρωμών & Προμηθειών από CSV» και πατήστε Αποθήκευση αλλαγών, αλλιώς το webhook θα απορρίπτει τα αιτήματα (HTTP 403).', 'skroutz-marketplace-xml-for-woocommerce' ); ?>
+					</div>
+				<?php else : ?>
+					<div style="background: #e7f5ea; border-left: 4px solid #46b450; padding: 8px 12px; margin-bottom: 12px; font-size: 12px; color: #155724;">
+						<?php esc_html_e( 'Το Webhook ενημέρωσης πληρωμών & προμηθειών είναι ενεργό.', 'skroutz-marketplace-xml-for-woocommerce' ); ?>
+					</div>
+				<?php endif; ?>
+
+				<?php if ( is_array( $payout_last_log ) && ! empty( $payout_last_log['timestamp'] ) ) : ?>
+					<div style="background: #f0f6fc; border: 1px solid #c3d9ed; padding: 8px 12px; margin-bottom: 12px; border-radius: 3px; font-size: 12px; color: #1d2327;">
+						<strong><?php esc_html_e( 'Τελευταία εκκαθάριση CSV:', 'skroutz-marketplace-xml-for-woocommerce' ); ?></strong>
+						<?php
+						echo esc_html(
+							sprintf(
+								/* translators: 1: timestamp, 2: filename, 3: updated orders, 4: total rows, 5: not found */
+								__( '%1$s | Αρχείο: %2$s | Ενημερώθηκαν: %3$d/%4$d (Δεν βρέθηκαν: %5$d)', 'skroutz-marketplace-xml-for-woocommerce' ),
+								$payout_last_log['timestamp'],
+								isset( $payout_last_log['filename'] ) ? $payout_last_log['filename'] : '-',
+								isset( $payout_last_log['updated_orders'] ) ? (int) $payout_last_log['updated_orders'] : 0,
+								isset( $payout_last_log['total_rows'] ) ? (int) $payout_last_log['total_rows'] : 0,
+								isset( $payout_last_log['not_found'] ) ? (int) $payout_last_log['not_found'] : 0
+							)
+						);
+						?>
+					</div>
+				<?php endif; ?>
+
+				<div style="background: #fff; border: 1px solid #ccd0d4; padding: 15px; border-radius: 4px;">
+					<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+						<strong style="font-size: 12px; color: #333;"><?php esc_html_e( 'Κώδικας Code.gs (Έτοιμος με το Webhook URL & Secret Key σας):', 'skroutz-marketplace-xml-for-woocommerce' ); ?></strong>
+						<button type="button" class="button button-small" onclick="navigator.clipboard.writeText(document.getElementById('skroutz_payout_gas_code').value); alert('<?php echo esc_js( __( 'Ο κώδικας αντιγράφηκε επιτυχώς!', 'skroutz-marketplace-xml-for-woocommerce' ) ); ?>');">
+							<span class="dashicons dashicons-admin-page" style="vertical-align: middle;"></span>
+							<?php esc_html_e( 'Αντιγραφή Κώδικα', 'skroutz-marketplace-xml-for-woocommerce' ); ?>
+						</button>
+					</div>
+
+					<textarea id="skroutz_payout_gas_code" readonly rows="12" style="width: 100%; font-family: monospace; font-size: 11px; background: #f0f0f1; border-radius: 4px; padding: 10px;"><?php echo esc_textarea( $payout_gas_code ); ?></textarea>
+
+					<div style="margin-top: 12px; font-size: 12px; line-height: 1.5; color: #666;">
+						<strong><?php esc_html_e( 'Οδηγίες εγκατάστασης στο Google Apps Script:', 'skroutz-marketplace-xml-for-woocommerce' ); ?></strong>
+						<ol style="margin: 5px 0 0 18px;">
+							<li>
+								<?php
+								printf(
+									wp_kses(
+										/* translators: %s: Google Apps Script URL */
+										__( 'Ανοίξτε το <a href="%s" target="_blank">Google Apps Script (script.google.com)</a> με τον Google λογαριασμό που λαμβάνει τα emails του Skroutz.', 'skroutz-marketplace-xml-for-woocommerce' ),
+										array(
+											'a' => array(
+												'href'   => array(),
+												'target' => array(),
+											),
+										)
+									),
+									'https://script.google.com/'
+								);
+								?>
+							</li>
+							<li><?php esc_html_e( 'Δημιουργήστε ένα «Νέο έργο» (New Project) με όνομα «Skroutz Payout Sync».', 'skroutz-marketplace-xml-for-woocommerce' ); ?></li>
+							<li><?php esc_html_e( 'Επικολλήστε τον παραπάνω κώδικα στο Code.gs και πατήστε Αποθήκευση (Ctrl+S).', 'skroutz-marketplace-xml-for-woocommerce' ); ?></li>
+							<li><?php esc_html_e( 'Από το μενού Triggers (Ρολόι αριστερά) επιλέξτε «Προσθήκη Trigger» → συνάρτηση «syncSkroutzPayouts» → «Time-driven» (π.χ. ανά 1 ώρα ή ημερησίως).', 'skroutz-marketplace-xml-for-woocommerce' ); ?></li>
+						</ol>
+					</div>
+				</div>
+			</div>
+			<?php
+		}
 }
 
 
@@ -150,6 +235,44 @@ function skroutz_smart_cart_tab_content_get_settings() {
 		'section_end' => array(
 		'type' => 'sectionend',
 		'id' => 'wc_settings_tab_skroutz_smart_cart_section_end',
+		),
+
+		'payout_sync_title' => array(
+		'name' => __( 'Ενημέρωση Πληρωμών & Προμηθειών Skroutz (Gmail CSV)', 'skroutz-marketplace-xml-for-woocommerce' ),
+		'type' => 'title',
+		'desc' => __( 'Αυτόματη ενημέρωση των παραγγελιών WooCommerce με ένδειξη πληρωμής, προμήθεια υπηρεσίας και επιπλέον χρεώσεις από το εβδομαδιαίο CSV του Skroutz.', 'skroutz-marketplace-xml-for-woocommerce' ),
+		'id'   => 'wc_settings_tab_wpslash_smart_cart_payout_sync_title',
+		),
+
+		'payout_sync_enabled' => array(
+		'name'    => __( 'Ενημέρωση Πληρωμών & Προμηθειών από CSV', 'skroutz-marketplace-xml-for-woocommerce' ),
+		'type'    => 'checkbox',
+		'desc'    => __( 'Ενεργοποίηση της ενημέρωσης παραγγελιών με ένδειξη πληρωμής και επιπλέον προμήθειες μέσω του Gmail Script Webhook', 'skroutz-marketplace-xml-for-woocommerce' ),
+		'id'      => 'wc_settings_tab_wpslash_smart_cart_payout_sync_enabled',
+		'default' => 'no',
+		),
+
+		'payout_webhook_url' => array(
+		'name'              => __( 'Payout Webhook URL', 'skroutz-marketplace-xml-for-woocommerce' ),
+		'type'              => 'text',
+		'desc'              => __( 'URL υποδοχής αρχείων CSV εκκαθάρισης Skroutz (χρησιμοποιείται αυτόματα στο Gmail Script παρακάτω).', 'skroutz-marketplace-xml-for-woocommerce' ),
+		'id'                => 'wc_settings_tab_wpslash_smart_cart_payout_webhook_url',
+		'custom_attributes' => array( 'readonly' => 'readonly' ),
+		'value'             => function_exists( 'skroutz_smart_cart_get_payout_webhook_url' ) ? skroutz_smart_cart_get_payout_webhook_url() : '',
+		),
+
+		'payout_webhook_secret' => array(
+		'name'              => __( 'Payout Secret Key', 'skroutz-marketplace-xml-for-woocommerce' ),
+		'type'              => 'text',
+		'desc'              => __( 'Μυστικό κλειδί ασφαλείας (Header X-Skroutz-Secret) για το Gmail Script.', 'skroutz-marketplace-xml-for-woocommerce' ),
+		'id'                => 'wc_settings_tab_wpslash_smart_cart_payout_webhook_secret',
+		'custom_attributes' => array( 'readonly' => 'readonly' ),
+		'value'             => function_exists( 'skroutz_smart_cart_get_payout_webhook_secret' ) ? skroutz_smart_cart_get_payout_webhook_secret() : '',
+		),
+
+		'payout_sync_section_end' => array(
+		'type' => 'sectionend',
+		'id'   => 'wc_settings_tab_wpslash_smart_cart_payout_sync_section_end',
 		),
 		);
 		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound

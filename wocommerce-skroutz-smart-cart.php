@@ -46,6 +46,7 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 	 require_once __DIR__ . '/inc/feed.builder.php';
 	 require_once __DIR__ . '/inc/custom.fields.php';
 	 require_once __DIR__ . '/inc/activation.hook.php';
+	 require_once __DIR__ . '/inc/payout.importer.php';
 
 		add_action( 'before_woocommerce_init', function () {
 			if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {

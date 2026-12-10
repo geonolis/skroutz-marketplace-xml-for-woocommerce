@@ -176,3 +176,89 @@ function skroutz_end_created_via_buffer( $order_type = '', $which = '' ) {
 add_action( 'woocommerce_order_list_table_restrict_manage_orders', 'skroutz_end_created_via_buffer', 25, 2 );
 add_action( 'restrict_manage_posts', 'skroutz_end_created_via_buffer', 25, 2 );
 
+/**
+ * Display Skroutz commission, extra fees, and payout status in the admin order totals table.
+ *
+ * @param int $order_id The order ID.
+ */
+function skroutz_smart_cart_display_commission_in_order_totals( $order_id ) {
+	$order = wc_get_order( $order_id );
+	if ( ! $order ) {
+		return;
+	}
+
+	$currency      = $order->get_currency();
+	$commission    = $order->get_meta( 'wpslash_skroutz_smart_cart_order_commission', true );
+	$paid          = $order->get_meta( 'wpslash_skroutz_smart_cart_order_paid', true );
+	$extra_fees    = $order->get_meta( 'wpslash_skroutz_smart_cart_order_extra_fees', true );
+	$total_fees    = $order->get_meta( 'wpslash_skroutz_smart_cart_order_total_fees', true );
+	$payout_amount = $order->get_meta( 'wpslash_skroutz_smart_cart_order_payout_amount', true );
+
+	$has_commission = ( '' !== $commission && null !== $commission && is_numeric( $commission ) );
+	$is_paid        = ( 'yes' === $paid );
+
+	if ( ! $has_commission && ! $is_paid && empty( $extra_fees ) ) {
+		return;
+	}
+
+	if ( $has_commission || $is_paid ) :
+		?>
+		<tr>
+			<td class="label"><?php esc_html_e( 'Skroutz Commission:', 'skroutz-marketplace-xml-for-woocommerce' ); ?></td>
+			<td width="1%"></td>
+			<td class="total">
+				<?php echo wp_kses_post( wc_price( $has_commission ? (float) $commission : 0.0, array( 'currency' => $currency ) ) ); ?>
+			</td>
+		</tr>
+		<?php
+	endif;
+
+	if ( is_array( $extra_fees ) && ! empty( $extra_fees ) ) :
+		$fee_labels = function_exists( 'skroutz_smart_cart_get_payout_fee_labels' ) ? skroutz_smart_cart_get_payout_fee_labels() : array();
+		foreach ( $extra_fees as $fee_key => $fee_amount ) :
+			if ( ! is_numeric( $fee_amount ) || abs( (float) $fee_amount ) <= 0.00001 ) {
+				continue;
+			}
+			$label = isset( $fee_labels[ $fee_key ] ) ? $fee_labels[ $fee_key ] : $fee_key;
+			?>
+			<tr>
+				<td class="label"><?php echo esc_html( $label . ':' ); ?></td>
+				<td width="1%"></td>
+				<td class="total">
+					<?php echo wp_kses_post( wc_price( (float) $fee_amount, array( 'currency' => $currency ) ) ); ?>
+				</td>
+			</tr>
+			<?php
+		endforeach;
+	endif;
+
+	if ( $is_paid ) :
+		if ( '' !== $total_fees && null !== $total_fees && is_numeric( $total_fees ) ) :
+			?>
+			<tr>
+				<td class="label"><?php esc_html_e( 'Σύνολο χρεώσεων Skroutz:', 'skroutz-marketplace-xml-for-woocommerce' ); ?></td>
+				<td width="1%"></td>
+				<td class="total">
+					<?php echo wp_kses_post( wc_price( (float) $total_fees, array( 'currency' => $currency ) ) ); ?>
+				</td>
+			</tr>
+			<?php
+		endif;
+		if ( '' !== $payout_amount && null !== $payout_amount && is_numeric( $payout_amount ) ) :
+			?>
+			<tr>
+				<td class="label">
+					<?php esc_html_e( 'Ποσό Πληρωμής Skroutz:', 'skroutz-marketplace-xml-for-woocommerce' ); ?>
+					<span class="skroutz-paid-badge"><?php esc_html_e( '✓ Πληρώθηκε', 'skroutz-marketplace-xml-for-woocommerce' ); ?></span>
+				</td>
+				<td width="1%"></td>
+				<td class="total">
+					<?php echo wp_kses_post( wc_price( (float) $payout_amount, array( 'currency' => $currency ) ) ); ?>
+				</td>
+			</tr>
+			<?php
+		endif;
+	endif;
+}
+add_action( 'woocommerce_admin_order_totals_after_total', 'skroutz_smart_cart_display_commission_in_order_totals', 10, 1 );
+

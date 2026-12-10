@@ -66,6 +66,7 @@ function skroutz_smart_cart_order_process_order( $skroutz_order_data ) {
 	$order['skroutz_data']['courier_voucher'] = $skroutz_order_data['order']['courier_voucher'];
 	$order['skroutz_data']['courier_tracking_codes'] = $skroutz_order_data['order']['courier_tracking_codes'];
 	$order['skroutz_data']['courier_tracking_codes_imploded'] = implode(',', $skroutz_order_data['order']['courier_tracking_codes']);
+	$order['skroutz_data']['commission'] = isset( $skroutz_order_data['order']['commission'] ) && is_numeric( $skroutz_order_data['order']['commission'] ) ? (float) $skroutz_order_data['order']['commission'] : null;
 	$order['invoice'] = $skroutz_order_data['order']['invoice'];
 	$order['gift_wrap'] = $skroutz_order_data['order']['gift_wrap'];
 
@@ -152,7 +153,13 @@ function skroutz_smart_cart_order_process_order( $skroutz_order_data ) {
 				}
 			}
 
-		 	$item_processed = array( 'id'=>$product_id, 'quantity'=> ( $item['quantity'] ), 'price'=>$item['unit_price'] );
+		 	$item_processed = array(
+				'id'              => $product_id,
+				'quantity'        => ( $item['quantity'] ),
+				'price'           => $item['unit_price'],
+				'commission'      => isset( $item['commission'] ) && is_numeric( $item['commission'] ) ? (float) $item['commission'] : null,
+				'commission_rate' => isset( $item['commission_rate'] ) && is_numeric( $item['commission_rate'] ) ? (float) $item['commission_rate'] : null,
+			);
 			$order['items'][] = $item_processed ;
 		}
 		if ('mpn' ==  $unique_id) {
@@ -185,7 +192,14 @@ function skroutz_smart_cart_order_process_order( $skroutz_order_data ) {
 					}
 				}
 			}
-			$item_processed = array( 'id'=>$product_id, 'quantity'=> ( $item['quantity'] ), 'args'=> $args, 'price'=>$item['unit_price'] );
+			$item_processed = array(
+				'id'              => $product_id,
+				'quantity'        => ( $item['quantity'] ),
+				'args'            => $args,
+				'price'           => $item['unit_price'],
+				'commission'      => isset( $item['commission'] ) && is_numeric( $item['commission'] ) ? (float) $item['commission'] : null,
+				'commission_rate' => isset( $item['commission_rate'] ) && is_numeric( $item['commission_rate'] ) ? (float) $item['commission_rate'] : null,
+			);
 			$order['items'][] = $item_processed ;
 		}
 		if ('custom_field' ==  $unique_id) {
@@ -221,7 +235,14 @@ function skroutz_smart_cart_order_process_order( $skroutz_order_data ) {
 						}
 					}
 				}
-		   $item_processed = array( 'id'=>$product_id, 'quantity'=> ( $item['quantity'] ), 'price'=>$item['unit_price'], 'args'=> $args );
+		   $item_processed = array(
+				'id'              => $product_id,
+				'quantity'        => ( $item['quantity'] ),
+				'price'           => $item['unit_price'],
+				'args'            => $args,
+				'commission'      => isset( $item['commission'] ) && is_numeric( $item['commission'] ) ? (float) $item['commission'] : null,
+				'commission_rate' => isset( $item['commission_rate'] ) && is_numeric( $item['commission_rate'] ) ? (float) $item['commission_rate'] : null,
+			);
 		   $order['items'][] = $item_processed ;
 			}
 		}
@@ -318,6 +339,13 @@ $orders = array();
 
 			$item    = $order->get_item( $item_id, false );
 
+			if ( isset( $line_item['commission'] ) && is_numeric( $line_item['commission'] ) ) {
+				$item->update_meta_data( '_skroutz_commission', (float) $line_item['commission'] );
+			}
+			if ( isset( $line_item['commission_rate'] ) && is_numeric( $line_item['commission_rate'] ) ) {
+				$item->update_meta_data( '_skroutz_commission_rate', (float) $line_item['commission_rate'] );
+			}
+
 			$item->calculate_taxes($calculate_taxes_for);
 			$item->save();
 		}
@@ -344,6 +372,10 @@ $orders = array();
 	 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_accepted', $accepted  );
 	 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_courier', $data['skroutz_data']['courier'] );
 	 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_state', $data['skroutz_data']['state'] );
+
+		if ( isset( $data['skroutz_data']['commission'] ) && is_numeric( $data['skroutz_data']['commission'] ) ) {
+			$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_commission', (float) $data['skroutz_data']['commission'] );
+		}
 
 		if ($data['skroutz_data']['courier_tracking_codes']) {
 			$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_courier_tracking_codes', $data['skroutz_data']['courier_tracking_codes']  );
@@ -543,6 +575,10 @@ function skroutz_smart_cart_update_order( $data ) {
 
 			$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_line_items', json_encode($data['skroutz_data']['skroutz_line_items']) );
 
+			if ( isset( $data['skroutz_data']['commission'] ) && is_numeric( $data['skroutz_data']['commission'] ) ) {
+				$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_commission', (float) $data['skroutz_data']['commission'] );
+			}
+
 		foreach ($data['changes'] as $changed_key => $values) {
 
 				$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_' . $changed_key, $values['new'] );
@@ -616,6 +652,11 @@ function skroutz_smart_cart_shoporder( $order_id ) {
 		$skroutz_gift_wrap= $order->get_meta( 'wpslash_skroutz_smart_cart_order_gift_wrap', true);
 
 		$order_state = $order->get_meta( 'wpslash_skroutz_smart_cart_order_state', true);
+		$skroutz_commission = $order->get_meta( 'wpslash_skroutz_smart_cart_order_commission', true );
+		$skroutz_paid = $order->get_meta( 'wpslash_skroutz_smart_cart_order_paid', true );
+		$skroutz_extra_fees_total = $order->get_meta( 'wpslash_skroutz_smart_cart_order_extra_fees_total', true );
+		$skroutz_payout_amount = $order->get_meta( 'wpslash_skroutz_smart_cart_order_payout_amount', true );
+		$skroutz_total_fees = $order->get_meta( 'wpslash_skroutz_smart_cart_order_total_fees', true );
 
 		$skroutz_invoice_company= $order->get_meta( 'wpslash_skroutz_smart_cart_order_invoice_company', true);
 		$skroutz_invoice_profession= $order->get_meta( 'wpslash_skroutz_smart_cart_order_invoice_profession', true);
@@ -683,6 +724,36 @@ function skroutz_smart_cart_shoporder( $order_id ) {
 				<?php endif; ?>
 			<?php endif; ?>	
 
+		<?php endif; ?>
+
+		<?php
+		$has_commission       = ( '' !== $skroutz_commission && null !== $skroutz_commission && is_numeric( $skroutz_commission ) );
+		$has_extra_fees_total = ( '' !== $skroutz_extra_fees_total && null !== $skroutz_extra_fees_total && is_numeric( $skroutz_extra_fees_total ) && (float) $skroutz_extra_fees_total > 0 );
+		$has_payout_amount    = ( 'yes' === $skroutz_paid && '' !== $skroutz_payout_amount && null !== $skroutz_payout_amount && is_numeric( $skroutz_payout_amount ) );
+		?>
+		<?php if ( 'yes' === $skroutz_paid || $has_commission || $has_extra_fees_total || $has_payout_amount ) : ?>
+			<div class="row"><!-- START COMMISSION ROW -->
+				<div class="column">
+					<?php if ( 'yes' === $skroutz_paid ) : ?>
+						<span class="skroutz-paid-badge"><?php esc_html_e( '✓ Πληρώθηκε', 'skroutz-marketplace-xml-for-woocommerce' ); ?></span>
+					<?php endif; ?>
+					<?php if ( $has_commission ) : ?>
+						<span class="skroutz-commission">
+							<?php echo esc_html__( 'Commission', 'skroutz-marketplace-xml-for-woocommerce' ) . ': ' . wp_kses_post( wc_price( (float) $skroutz_commission, array( 'currency' => $order->get_currency() ) ) ); ?>
+						</span>
+					<?php endif; ?>
+					<?php if ( $has_extra_fees_total ) : ?>
+						<span class="skroutz-extra-fees">
+							<?php echo esc_html__( 'Επιπλέον', 'skroutz-marketplace-xml-for-woocommerce' ) . ': ' . wp_kses_post( wc_price( (float) $skroutz_extra_fees_total, array( 'currency' => $order->get_currency() ) ) ); ?>
+						</span>
+					<?php endif; ?>
+					<?php if ( $has_payout_amount ) : ?>
+						<span class="skroutz-payout-amount">
+							<?php echo esc_html__( 'Πληρωμή', 'skroutz-marketplace-xml-for-woocommerce' ) . ': ' . wp_kses_post( wc_price( (float) $skroutz_payout_amount, array( 'currency' => $order->get_currency() ) ) ); ?>
+						</span>
+					<?php endif; ?>
+				</div>
+			</div><!-- END COMMISSION ROW -->
 		<?php endif; ?>
 
 		<?php if ('yes' == $skroutz_invoice) : ?>
