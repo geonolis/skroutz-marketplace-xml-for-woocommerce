@@ -4,6 +4,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/xls.parser.php';
+
 use Automattic\WooCommerce\Utilities\OrderUtil;
 
 /**
@@ -495,11 +497,11 @@ function skroutz_smart_cart_parse_payout_xlsx( $raw_content ) {
 			return array();
 		}
 
-		// Plain .zip archive containing an embedded .xlsx, .csv, or .txt file.
+		// Plain .zip archive containing an embedded .xlsx, .xls, .csv, or .txt file.
 		for ( $i = 0; $i < $zip->numFiles; $i++ ) {
 			$entry_name = $zip->getNameIndex( $i );
 			$ext        = strtolower( pathinfo( $entry_name, PATHINFO_EXTENSION ) );
-			if ( in_array( $ext, array( 'xlsx', 'csv', 'txt' ), true ) ) {
+			if ( in_array( $ext, array( 'xlsx', 'xls', 'csv', 'txt' ), true ) ) {
 				$entry_content = $zip->getFromIndex( $i );
 				if ( false !== $entry_content && '' !== $entry_content ) {
 					$parsed = skroutz_smart_cart_parse_payout_file( $entry_content, $entry_name );
@@ -519,16 +521,37 @@ function skroutz_smart_cart_parse_payout_xlsx( $raw_content ) {
 }
 
 /**
- * Parse a Skroutz weekly payout file (.xlsx, .zip, or .csv/.txt) into structured per-order rows.
+ * Parse a Skroutz weekly payout file (.xlsx, .xls, .zip, or .csv/.txt) into structured per-order rows.
  *
  * @param string $raw_content Raw file bytes.
  * @param string $filename    Original filename.
  * @return array<int, array<string, mixed>>
  */
 function skroutz_smart_cart_parse_payout_file( $raw_content, $filename = '' ) {
-	$ext = strtolower( pathinfo( (string) $filename, PATHINFO_EXTENSION ) );
-	if ( 0 === strpos( (string) $raw_content, "PK\x03\x04" ) || in_array( $ext, array( 'xlsx', 'zip' ), true ) ) {
+	$raw_content = (string) $raw_content;
+	$ext         = strtolower( pathinfo( (string) $filename, PATHINFO_EXTENSION ) );
+
+	if ( 0 === strpos( $raw_content, "PK\x03\x04" ) || in_array( $ext, array( 'xlsx', 'zip' ), true ) ) {
 		return skroutz_smart_cart_parse_payout_xlsx( $raw_content );
+	}
+
+	if ( "\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1" === substr( $raw_content, 0, 8 ) || 'xls' === $ext ) {
+		if ( function_exists( 'skroutz_smart_cart_parse_xls_sheets' ) ) {
+			$sheets = skroutz_smart_cart_parse_xls_sheets( $raw_content );
+			foreach ( $sheets as $table_rows ) {
+				$parsed = skroutz_smart_cart_parse_payout_rows( $table_rows );
+				if ( ! empty( $parsed ) ) {
+					return $parsed;
+				}
+			}
+		}
+
+		// Fallback if a plain CSV/TSV was saved with a .xls extension.
+		if ( "\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1" !== substr( $raw_content, 0, 8 ) ) {
+			return skroutz_smart_cart_parse_payout_csv( $raw_content );
+		}
+
+		return array();
 	}
 
 	return skroutz_smart_cart_parse_payout_csv( $raw_content );
@@ -836,7 +859,7 @@ function syncSkroutzPayouts() {
         const origName = attachment.getName();
         const name = origName.toLowerCase();
 
-        if (name.endsWith(".xlsx") || name.endsWith(".csv") || name.endsWith(".txt") || name.endsWith(".zip")) {
+        if (name.endsWith(".xlsx") || name.endsWith(".xls") || name.endsWith(".csv") || name.endsWith(".txt") || name.endsWith(".zip")) {
           Logger.log("[Skroutz Payout] Αποστολή αρχείου: " + origName);
 
           const payload = {
