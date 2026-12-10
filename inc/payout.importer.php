@@ -12,7 +12,7 @@ use Automattic\WooCommerce\Utilities\OrderUtil;
  * @return bool
  */
 function skroutz_smart_cart_is_payout_sync_enabled() {
-	return 'yes' === get_option( 'wc_settings_tab_wpslash_smart_cart_payout_sync_enabled', 'no' );
+	return 'yes' === get_option( 'wc_settings_tab_oe_smart_cart_payout_sync_enabled', 'no' );
 }
 
 /**
@@ -21,10 +21,10 @@ function skroutz_smart_cart_is_payout_sync_enabled() {
  * @return string
  */
 function skroutz_smart_cart_get_payout_webhook_secret() {
-	$secret = get_option( 'wpslash_skroutz_smart_cart_payout_secret', '' );
+	$secret = get_option( 'oe_skroutz_smart_cart_payout_secret', '' );
 	if ( empty( $secret ) ) {
 		$secret = wp_generate_password( 32, false, false );
-		update_option( 'wpslash_skroutz_smart_cart_payout_secret', $secret );
+		update_option( 'oe_skroutz_smart_cart_payout_secret', $secret );
 	}
 	return $secret;
 }
@@ -438,7 +438,7 @@ function skroutz_smart_cart_find_order_id_by_code( $skroutz_code ) {
 				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 				'meta_query' => array(
 					array(
-						'key'   => 'wpslash_skroutz_smart_cart_order_code',
+						'key'   => 'oe_skroutz_smart_cart_order_code',
 						'value' => $skroutz_code,
 					),
 				),
@@ -449,7 +449,7 @@ function skroutz_smart_cart_find_order_id_by_code( $skroutz_code ) {
 	} else {
 		$orders = wc_get_orders(
 			array(
-				'wpslash_skroutz_smart_cart_order_code' => $skroutz_code,
+				'oe_skroutz_smart_cart_order_code' => $skroutz_code,
 				'limit'                                 => 1,
 				'return'                                => 'ids',
 			)
@@ -502,17 +502,17 @@ function skroutz_smart_cart_process_payout_csv( $raw_content, $filename = 'skrou
 			continue;
 		}
 
-		$previous_filename = (string) $order->get_meta( 'wpslash_skroutz_smart_cart_order_payout_filename', true );
+		$previous_filename = (string) $order->get_meta( 'oe_skroutz_smart_cart_order_payout_filename', true );
 
-		$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_paid', 'yes' );
-		$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_paid_at', $paid_at );
-		$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_payout_amount', $row['payout_amount'] );
-		$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_payout_products_cost', $row['products_cost'] );
-		$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_commission', $row['service_commission'] );
-		$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_extra_fees', $row['extra_fees'] );
-		$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_extra_fees_total', $row['extra_fees_total'] );
-		$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_total_fees', $row['total_fees'] );
-		$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_payout_filename', $filename_clean );
+		$order->update_meta_data( 'oe_skroutz_smart_cart_order_paid', 'yes' );
+		$order->update_meta_data( 'oe_skroutz_smart_cart_order_paid_at', $paid_at );
+		$order->update_meta_data( 'oe_skroutz_smart_cart_order_payout_amount', $row['payout_amount'] );
+		$order->update_meta_data( 'oe_skroutz_smart_cart_order_payout_products_cost', $row['products_cost'] );
+		$order->update_meta_data( 'oe_skroutz_smart_cart_order_commission', $row['service_commission'] );
+		$order->update_meta_data( 'oe_skroutz_smart_cart_order_extra_fees', $row['extra_fees'] );
+		$order->update_meta_data( 'oe_skroutz_smart_cart_order_extra_fees_total', $row['extra_fees_total'] );
+		$order->update_meta_data( 'oe_skroutz_smart_cart_order_total_fees', $row['total_fees'] );
+		$order->update_meta_data( 'oe_skroutz_smart_cart_order_payout_filename', $filename_clean );
 
 		if ( $previous_filename !== $filename_clean ) {
 			$note_parts = array(
@@ -557,7 +557,7 @@ function skroutz_smart_cart_process_payout_csv( $raw_content, $filename = 'skrou
 		'timestamp'      => current_time( 'mysql' ),
 	);
 
-	update_option( 'wpslash_skroutz_smart_cart_payout_last_log', $summary );
+	update_option( 'oe_skroutz_smart_cart_payout_last_log', $summary );
 
 	return $summary;
 }

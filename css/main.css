@@ -137,7 +137,7 @@ margin-top: 6px;
 }
 
 .wp-list-table td.column-skroutz_smart_cart.loading,
-.wp-list-table td.column-wpslash_skroutz_smart_cart.loading
+.wp-list-table td.column-oe_skroutz_smart_cart.loading
 {
 	opacity:0.5;
 	pointer-events: none;
@@ -145,9 +145,9 @@ margin-top: 6px;
 
 .wp-list-table th.column-skroutz_smart_cart,
 .wp-list-table th#skroutz_smart_cart,
-.wp-list-table th#wpslash_skroutz_smart_cart,
+.wp-list-table th#oe_skroutz_smart_cart,
 .wp-list-table td.column-skroutz_smart_cart,
-.wp-list-table td.column-wpslash_skroutz_smart_cart,
+.wp-list-table td.column-oe_skroutz_smart_cart,
 .wp-list-table td.skroutz_smart_cart {
 	padding-left: 6px !important;
 	padding-right: 6px !important;
@@ -159,14 +159,14 @@ margin-top: 6px;
 }
 
 .post-type-shop_order .wp-list-table tbody td.column-skroutz_smart_cart:last-child,
-.post-type-shop_order .wp-list-table tbody td.column-wpslash_skroutz_smart_cart:last-child,
+.post-type-shop_order .wp-list-table tbody td.column-oe_skroutz_smart_cart:last-child,
 .post-type-shop_order .wp-list-table tbody td.skroutz_smart_cart:last-child {
 	padding-right: 6px !important;
 }
 
 @media screen and (min-width: 1440px){
 	#skroutz_smart_cart,
-	#wpslash_skroutz_smart_cart {
+	#oe_skroutz_smart_cart {
 		min-width: 120px;
 		width: 13ch;
 	}
@@ -197,20 +197,20 @@ span.img-wrapper a {
 }
 
 .column-skroutz_smart_cart .row:not(:first-child),
-.column-wpslash_skroutz_smart_cart .row:not(:first-child),
+.column-oe_skroutz_smart_cart .row:not(:first-child),
 td.skroutz_smart_cart .row:not(:first-child) {
 	margin-top: 2px;
 }
 
 .column-skroutz_smart_cart .column,
-.column-wpslash_skroutz_smart_cart .column,
+.column-oe_skroutz_smart_cart .column,
 td.skroutz_smart_cart .column {
 	margin-bottom: 1px;
 	line-height: 1.2;
 }
 
 .column-skroutz_smart_cart .column.half,
-.column-wpslash_skroutz_smart_cart .column.half,
+.column-oe_skroutz_smart_cart .column.half,
 td.skroutz_smart_cart .column.half {
 	width: 100%;
 }

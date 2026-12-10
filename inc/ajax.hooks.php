@@ -10,8 +10,8 @@ function skroutz_smart_cart_load_order() {
 
 	if (isset($_POST['order_id'])) {
 		$order_id = intval( wp_unslash( $_POST['order_id'] ) );
-		$skroutz_order = get_post_meta($order_id, 'wpslash_skroutz_smart_cart_order_code', true);
-		$api_token  = get_option( 'wc_settings_tab_wpslash_smart_cart_api_token', false );
+		$skroutz_order = get_post_meta($order_id, 'oe_skroutz_smart_cart_order_code', true);
+		$api_token  = get_option( 'wc_settings_tab_oe_smart_cart_api_token', false );
 
 		$response = wp_remote_get( 'https://api.skroutz.gr/merchants/ecommerce/orders/' . $skroutz_order, array(
 			'timeout' => 30,
@@ -40,9 +40,9 @@ function skroutz_smart_cart_reject_order() {
 
 	if (isset($_POST['order_id'])) {
 		$order_id = intval( wp_unslash( $_POST['order_id'] ) );
-		$skroutz_order = get_post_meta($order_id, 'wpslash_skroutz_smart_cart_order_code', true);
+		$skroutz_order = get_post_meta($order_id, 'oe_skroutz_smart_cart_order_code', true);
 		$rejection_reason = '';
-		$api_token  = get_option( 'wc_settings_tab_wpslash_smart_cart_api_token', false );
+		$api_token  = get_option( 'wc_settings_tab_oe_smart_cart_api_token', false );
 		$quantity = '';
 		$line_items = '';
 
@@ -91,12 +91,12 @@ add_action('wp_ajax_skroutz_smart_cart_accept_order', 'skroutz_smart_cart_accept
 function skroutz_smart_cart_accept_order() {
 	check_ajax_referer('skroutz_smart_cart_order_security', 'security');
 
-	$api_token  = get_option( 'wc_settings_tab_wpslash_smart_cart_api_token', false );
+	$api_token  = get_option( 'wc_settings_tab_oe_smart_cart_api_token', false );
 
 	if (isset($_POST['order_id'])) {
 		$order_id = intval( wp_unslash( $_POST['order_id'] ) );
 		$order = wc_get_order($order_id);
-		$skroutz_order = $order->get_meta('wpslash_skroutz_smart_cart_order_code');
+		$skroutz_order = $order->get_meta('oe_skroutz_smart_cart_order_code');
 
 		$pickup_location = '';
 		$pickup_window = 0;
@@ -135,8 +135,8 @@ function skroutz_smart_cart_accept_order() {
 
 			if ( is_array( $decoded_response ) && array_key_exists('success', $decoded_response) ) {
 				if (true == $decoded_response['success']) {
-					$status_after_acceptance = str_replace('wc-', '', get_option( 'wc_settings_tab_wpslash_smart_cart_accepted_status', 'wc-processing' ));
-					$order->update_meta_data('wpslash_skroutz_smart_cart_order_accepted', 'yes' );
+					$status_after_acceptance = str_replace('wc-', '', get_option( 'wc_settings_tab_oe_smart_cart_accepted_status', 'wc-processing' ));
+					$order->update_meta_data('oe_skroutz_smart_cart_order_accepted', 'yes' );
 					$order->update_status($status_after_acceptance);
 				}
 			}

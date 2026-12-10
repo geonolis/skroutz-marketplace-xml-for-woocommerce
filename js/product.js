@@ -8,7 +8,7 @@ jQuery(document).ready(function($){
 
 $(document).on('click', '#skroutz_remove_thumbnail', function(e)
 	{
-		$( '#wpslash_skroutz_custom_image' ).val("");
+		$( '#oe_skroutz_custom_image' ).val("");
 		$( '#skroutz_image_select_link').html('<a class="skroutz_image_select_link">'+skroutz_smart_cart_product_obj.title+'</a>');
 		$( '#skroutz_remove_thumbnail').remove();
 
@@ -18,7 +18,7 @@ $(document).on('click', '[id^="skroutz_remove_thumbnail_variation_"]', function(
 	{
 				var loop_id  = parseInt(jQuery(this).attr("id").replace('skroutz_remove_thumbnail_variation_', ''));
 
-		$( '#wpslash_skroutz_custom_image_variation_'+loop_id ).val("");
+		$( '#oe_skroutz_custom_image_variation_'+loop_id ).val("");
 		$( '#skroutz_image_select_link_variation_'+loop_id).html('<a class="skroutz_image_select_link_variation_'+loop_id+'">'+skroutz_smart_cart_product_obj.title+'</a>');
 		$( '#skroutz_remove_thumbnail_variation_'+loop_id).remove();
 
@@ -49,7 +49,7 @@ $(document).on('click', '[id^="skroutz_remove_thumbnail_variation_"]', function(
 			console.log(media_attachment);
 
 			// Sends the attachment URL to our custom image input field.
-			$( '#wpslash_skroutz_custom_image' ).val(media_attachment.id);
+			$( '#oe_skroutz_custom_image' ).val(media_attachment.id);
 			
 			if($( '#skroutz_smart_cart_img' ).length)
 			{
@@ -76,7 +76,7 @@ metaImageFrame.on('open', function() {
     let selection = metaImageFrame.state().get('selection');
     if(selection)
     {
-    	let id = parseInt(jQuery('#wpslash_skroutz_custom_image').val()); // array of IDs of previously selected files. You're gonna build it dynamically
+    	let id = parseInt(jQuery('#oe_skroutz_custom_image').val()); // array of IDs of previously selected files. You're gonna build it dynamically
     if(id >0)
     {
      let attachment = wp.media.attachment(id);
@@ -131,10 +131,10 @@ metaImageFrame.on('open', function() {
 			console.log(media_attachment);
 
 			// Sends the attachment URL to our custom image input field.
-			$( '#wpslash_skroutz_custom_image_variation_'+loop_id ).val(media_attachment.id);
-			$( '#wpslash_skroutz_custom_image_variation_'+loop_id ).trigger('change');
+			$( '#oe_skroutz_custom_image_variation_'+loop_id ).val(media_attachment.id);
+			$( '#oe_skroutz_custom_image_variation_'+loop_id ).trigger('change');
 
-			jQuery('#wpslash_skroutz_custom_image_variation_1').trigger('change');
+			jQuery('#oe_skroutz_custom_image_variation_1').trigger('change');
 			
 			if($( '#skroutz_smart_cart_img_variation_'+loop_id ).length)
 			{
@@ -161,7 +161,7 @@ metaImageFrames[loop_id].on('open', function() {
     let selection = metaImageFrames[loop_id].state().get('selection');
     if(selection)
     {
-    	let id = parseInt(jQuery('#wpslash_skroutz_custom_image['+loop_id+']').val()); // array of IDs of previously selected files. You're gonna build it dynamically
+    	let id = parseInt(jQuery('#oe_skroutz_custom_image['+loop_id+']').val()); // array of IDs of previously selected files. You're gonna build it dynamically
     if(id >0)
     {
      let attachment = wp.media.attachment(id);

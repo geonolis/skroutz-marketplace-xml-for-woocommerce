@@ -5,24 +5,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 function skroutz_feed_builder_output() {
 
-	if ( 'yes' === get_option( 'wc_settings_tab_wpslash_smart_cart_disable_xml_update', 'no' ) ) {
+	if ( 'yes' === get_option( 'wc_settings_tab_oe_smart_cart_disable_xml_update', 'no' ) ) {
 		wp_clear_scheduled_hook( 'skroutz_smart_cart_feed_scheduled_task_second' );
 		wp_clear_scheduled_hook( 'skroutz_smart_cart_feed_scheduled_task' );
-		wp_clear_scheduled_hook( 'wpslash_smart_cart_feed_scheduled_task_second' );
-		wp_clear_scheduled_hook( 'wpslash_smart_cart_feed_scheduled_task' );
-		update_option( 'wpslash_smart_cart_feed_xml_is_running', false );
-		update_option( 'wpslash_smart_cart_feed_xml_processing_now', false );
+		wp_clear_scheduled_hook( 'oe_smart_cart_feed_scheduled_task_second' );
+		wp_clear_scheduled_hook( 'oe_smart_cart_feed_scheduled_task' );
+		update_option( 'oe_smart_cart_feed_xml_is_running', false );
+		update_option( 'oe_smart_cart_feed_xml_processing_now', false );
 		return;
 	}
 
-	$current_page =  get_option('wpslash_smart_cart_feed_xml_current_page', 0);
-	$total_pages =  get_option('wpslash_smart_cart_feed_xml_total_pages', 0);
+	$current_page =  get_option('oe_smart_cart_feed_xml_current_page', 0);
+	$total_pages =  get_option('oe_smart_cart_feed_xml_total_pages', 0);
 	$upload_dir = wp_upload_dir();
 
 
 
-	$feed_generation_is_running =  get_option('wpslash_smart_cart_feed_xml_is_running', false);
-	$feed_processing_now =  get_option('wpslash_smart_cart_feed_xml_processing_now', false);
+	$feed_generation_is_running =  get_option('oe_smart_cart_feed_xml_is_running', false);
+	$feed_processing_now =  get_option('oe_smart_cart_feed_xml_processing_now', false);
 
 
 /* $current_page =  0;
@@ -32,26 +32,26 @@ $feed_generation_is_running = false;
 $feed_processing_now =  false;*/
 
 
-$split_color_variations  = get_option('wc_settings_tab_wpslash_smart_cart_split_color_variations', 'no');  
+$split_color_variations  = get_option('wc_settings_tab_oe_smart_cart_split_color_variations', 'no');  
 $all_availabilties = skroutz_smart_cart_get_availabilities();
 
-$alternate_skroutz_image  = get_option('wc_settings_tab_wpslash_smart_cart_alternate_image', 'no');  
-$alternate_create_field  = get_option('wc_settings_tab_wpslash_smart_cart_alternate_image_create_field', 'yes');  
+$alternate_skroutz_image  = get_option('wc_settings_tab_oe_smart_cart_alternate_image', 'no');  
+$alternate_create_field  = get_option('wc_settings_tab_oe_smart_cart_alternate_image_create_field', 'yes');  
 
-$alternate_skroutz_image_field = get_option('wc_settings_tab_wpslash_smart_cart_alternate_image_custom_field', '');  
-$alternate_skroutz_image_field_variations = get_option('wc_settings_tab_wpslash_smart_cart_alternate_image_custom_field_variations', '');  
+$alternate_skroutz_image_field = get_option('wc_settings_tab_oe_smart_cart_alternate_image_custom_field', '');  
+$alternate_skroutz_image_field_variations = get_option('wc_settings_tab_oe_smart_cart_alternate_image_custom_field_variations', '');  
 
-$attributes_on_title = get_option('wc_settings_tab_wpslash_smart_cart_attributes_on_title', 'no');  
-$overwrite_availability = get_option('wc_settings_tab_wpslash_smart_cart_feed_overwrite_availability', '');  
+$attributes_on_title = get_option('wc_settings_tab_oe_smart_cart_attributes_on_title', 'no');  
+$overwrite_availability = get_option('wc_settings_tab_oe_smart_cart_feed_overwrite_availability', '');  
 
-$shipping_up_to_2kg = get_option('wc_settings_tab_wpslash_smart_cart_feed_shipping_up_to_2kg', '');  
-$free_shipping_over = get_option('wc_settings_tab_wpslash_smart_cart_feed_free_shipping_over', '');  
-$shipping_additional_kg_cost = get_option('wc_settings_tab_wpslash_smart_cart_feed_shipping_additional_kg_cost', '');  
+$shipping_up_to_2kg = get_option('wc_settings_tab_oe_smart_cart_feed_shipping_up_to_2kg', '');  
+$free_shipping_over = get_option('wc_settings_tab_oe_smart_cart_feed_free_shipping_over', '');  
+$shipping_additional_kg_cost = get_option('wc_settings_tab_oe_smart_cart_feed_shipping_additional_kg_cost', '');  
 
 
 	if (!$feed_processing_now) {
 
-		update_option('wpslash_smart_cart_feed_xml_processing_now', true);
+		update_option('oe_smart_cart_feed_xml_processing_now', true);
 
 		$write_or_append = 'a';
 		if (!$feed_generation_is_running) {
@@ -62,31 +62,31 @@ $shipping_additional_kg_cost = get_option('wc_settings_tab_wpslash_smart_cart_fe
 
 
 
-		$unique_id_field = get_option('wc_settings_tab_wpslash_smart_cart_feed_unique_id', 'id');
-		$unique_id_custom_field = get_option('wc_settings_tab_wpslash_smart_cart_feed_unique_id_custom_field', '');
+		$unique_id_field = get_option('wc_settings_tab_oe_smart_cart_feed_unique_id', 'id');
+		$unique_id_custom_field = get_option('wc_settings_tab_oe_smart_cart_feed_unique_id_custom_field', '');
 
 
-		$ean_field = get_option('wc_settings_tab_wpslash_smart_cart_feed_ean_field', '');
-		$sku_field = get_option('wc_settings_tab_wpslash_smart_cart_feed_sku_field', 'sku');
-		$sku_custom_field = get_option('wc_settings_tab_wpslash_smart_cart_feed_sku_custom_field', '_sku');
-		$sku_attribute_field = get_option('wc_settings_tab_wpslash_smart_cart_feed_sku_attribute_field', '_sku');
+		$ean_field = get_option('wc_settings_tab_oe_smart_cart_feed_ean_field', '');
+		$sku_field = get_option('wc_settings_tab_oe_smart_cart_feed_sku_field', 'sku');
+		$sku_custom_field = get_option('wc_settings_tab_oe_smart_cart_feed_sku_custom_field', '_sku');
+		$sku_attribute_field = get_option('wc_settings_tab_oe_smart_cart_feed_sku_attribute_field', '_sku');
 
-		$ean_required_cats = get_option('wc_settings_tab_wpslash_smart_cart_feed_ean_required_cats', array());
-		$size_fields = get_option('wc_settings_tab_wpslash_smart_cart_feed_size_field', array());
-		$color_fields = get_option('wc_settings_tab_wpslash_smart_cart_feed_color_field', array());
-		$default_instock_availability = get_option('wc_settings_tab_wpslash_smart_cart_feed_default_availability_in_stock', '');
-		$default_backorder_availability = get_option('wc_settings_tab_wpslash_smart_cart_feed_default_availability_backorder', '');
+		$ean_required_cats = get_option('wc_settings_tab_oe_smart_cart_feed_ean_required_cats', array());
+		$size_fields = get_option('wc_settings_tab_oe_smart_cart_feed_size_field', array());
+		$color_fields = get_option('wc_settings_tab_oe_smart_cart_feed_color_field', array());
+		$default_instock_availability = get_option('wc_settings_tab_oe_smart_cart_feed_default_availability_in_stock', '');
+		$default_backorder_availability = get_option('wc_settings_tab_oe_smart_cart_feed_default_availability_backorder', '');
 
-		$brand_taxonomy = get_option('wc_settings_tab_wpslash_smart_cart_feed_brand_tax', '');
+		$brand_taxonomy = get_option('wc_settings_tab_oe_smart_cart_feed_brand_tax', '');
 
-		$included_cats = get_option('wc_settings_tab_wpslash_smart_cart_feed_included_cats', array());
-		$included_brands = get_option('wc_settings_tab_wpslash_smart_cart_feed_included_brands', array());
-		$included_tags = get_option('wc_settings_tab_wpslash_smart_cart_feed_included_tags', array());
+		$included_cats = get_option('wc_settings_tab_oe_smart_cart_feed_included_cats', array());
+		$included_brands = get_option('wc_settings_tab_oe_smart_cart_feed_included_brands', array());
+		$included_tags = get_option('wc_settings_tab_oe_smart_cart_feed_included_tags', array());
 
-		$excluded_cats = get_option('wc_settings_tab_wpslash_smart_cart_feed_exluded_cats', array());
-		$excluded_brands = get_option('wc_settings_tab_wpslash_smart_cart_feed_excluded_brands', array());
-		$excluded_tags = get_option('wc_settings_tab_wpslash_smart_cart_feed_excluded_tags', array());
-		$excluded_backorder_items  = get_option('wc_settings_tab_wpslash_smart_cart_feed_excluded_backorder_items', 'no');  
+		$excluded_cats = get_option('wc_settings_tab_oe_smart_cart_feed_exluded_cats', array());
+		$excluded_brands = get_option('wc_settings_tab_oe_smart_cart_feed_excluded_brands', array());
+		$excluded_tags = get_option('wc_settings_tab_oe_smart_cart_feed_excluded_tags', array());
+		$excluded_backorder_items  = get_option('wc_settings_tab_oe_smart_cart_feed_excluded_backorder_items', 'no');  
 
 
 
@@ -151,14 +151,14 @@ $shipping_additional_kg_cost = get_option('wc_settings_tab_wpslash_smart_cart_fe
 			$feed_generation_is_running = true;
 
 			if ($feed_generation_is_running && ( !wp_next_scheduled('skroutz_smart_cart_feed_scheduled_task_second') )) {
-				if ( 'yes' !== get_option( 'wc_settings_tab_wpslash_smart_cart_disable_xml_update', 'no' ) ) {
+				if ( 'yes' !== get_option( 'wc_settings_tab_oe_smart_cart_disable_xml_update', 'no' ) ) {
 					wp_schedule_event(time(), 'every_five_seconds', 'skroutz_smart_cart_feed_scheduled_task_second');
 				}
 			}
 
 
 
-			update_option('wpslash_smart_cart_feed_xml_is_running', true);
+			update_option('oe_smart_cart_feed_xml_is_running', true);
 
 	// Echo out all the details
 
@@ -172,7 +172,7 @@ $shipping_additional_kg_cost = get_option('wc_settings_tab_wpslash_smart_cart_fe
 		}
 
 		$current_page++;
-		update_option('wpslash_smart_cart_feed_xml_current_page', $current_page);
+		update_option('oe_smart_cart_feed_xml_current_page', $current_page);
 
 
 		// phpcs:disable WordPress.DB.SlowDBQuery.slow_db_query_tax_query
@@ -285,7 +285,7 @@ $shipping_additional_kg_cost = get_option('wc_settings_tab_wpslash_smart_cart_fe
 		$loop = new WP_Query( $args );
 
 		$total_pages = $loop->max_num_pages;
-		update_option( 'wpslash_smart_cart_feed_xml_total_pages' , $total_pages );
+		update_option( 'oe_smart_cart_feed_xml_total_pages' , $total_pages );
 
 
 		if ( $loop->have_posts() ) :
@@ -694,7 +694,7 @@ $term = get_terms( array( 'taxonomy'=> $color_field, 'fields' => 'names', 'slug'
 									if ($alternate_skroutz_image) {
 										if ('yes' == $alternate_create_field) {
 
-											$custom_img_id = intval(get_post_meta($variation['variation_id'], 'wpslash_skroutz_custom_image_variation', true));
+											$custom_img_id = intval(get_post_meta($variation['variation_id'], 'oe_skroutz_custom_image_variation', true));
 											if ($custom_img_id > 0) {
 												$variation_image = array_shift(wp_get_attachment_image_src( $custom_img_id , 'full'));
 											}
@@ -840,7 +840,7 @@ $term = get_terms( array( 'taxonomy'=> $color_field, 'fields' => 'names', 'slug'
 				if ($alternate_skroutz_image) {
 					if ('yes' == $alternate_create_field) {
 
-						$custom_img_id = intval(get_post_meta($product->get_id(), 'wpslash_skroutz_custom_image', true));
+						$custom_img_id = intval(get_post_meta($product->get_id(), 'oe_skroutz_custom_image', true));
 						if ($custom_img_id > 0) {
 							$image_array = wp_get_attachment_image_src( $custom_img_id , 'full');
 							if (is_array($image_array)) {
@@ -1012,10 +1012,10 @@ $term = get_terms( array( 'taxonomy'=> $color_field, 'fields' => 'names', 'slug'
 		if ( ( $current_page == $total_pages ) || ( 0 == $total_pages ) ) {
 
 			wp_clear_scheduled_hook( 'skroutz_smart_cart_feed_scheduled_task_second' );
-			wp_clear_scheduled_hook( 'wpslash_smart_cart_feed_scheduled_task_second' );
-			update_option('wpslash_smart_cart_feed_xml_is_running', false);
-			update_option('wpslash_smart_cart_feed_xml_total_pages', 0);
-			update_option('wpslash_smart_cart_feed_xml_current_page', 0);
+			wp_clear_scheduled_hook( 'oe_smart_cart_feed_scheduled_task_second' );
+			update_option('oe_smart_cart_feed_xml_is_running', false);
+			update_option('oe_smart_cart_feed_xml_total_pages', 0);
+			update_option('oe_smart_cart_feed_xml_current_page', 0);
 
 
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fputs
@@ -1024,7 +1024,7 @@ $term = get_terms( array( 'taxonomy'=> $color_field, 'fields' => 'names', 'slug'
 
 			$upload_dir = wp_upload_dir();
 
-			copy($upload_dir['basedir'] . '/tempskroutz.xml', $upload_dir['basedir'] . '/wpslash_skroutz_xml_feed.xml');
+			copy($upload_dir['basedir'] . '/tempskroutz.xml', $upload_dir['basedir'] . '/oe_skroutz_xml_feed.xml');
 
 		}
 		if ($handle) {
@@ -1034,5 +1034,5 @@ $term = get_terms( array( 'taxonomy'=> $color_field, 'fields' => 'names', 'slug'
 		}
 	}
 
-update_option('wpslash_smart_cart_feed_xml_processing_now', false);
+update_option('oe_smart_cart_feed_xml_processing_now', false);
 }

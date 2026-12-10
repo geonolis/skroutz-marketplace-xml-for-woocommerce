@@ -14,11 +14,11 @@ function skroutz_smart_cart_list_column_buttons( $column, $order_id ) {
 		$the_order = wc_get_order( absint( $the_order ) );
 	}
 	$order_id = $the_order->get_id();
-	$skroutz_order = $the_order->get_meta('wpslash_skroutz_smart_cart_order', true);
+	$skroutz_order = $the_order->get_meta('oe_skroutz_smart_cart_order', true);
 
 	switch ($column) {
 		case 'skroutz_smart_cart':
-		case 'wpslash_skroutz_smart_cart':
+		case 'oe_skroutz_smart_cart':
 			if ($skroutz_order) {
 				skroutz_smart_cart_shoporder($order_id);
 			}
@@ -28,9 +28,16 @@ function skroutz_smart_cart_list_column_buttons( $column, $order_id ) {
 
 add_action('init', 'skroutz_smart_cart_header_check_for_skroutz_webhook');
 function skroutz_smart_cart_header_check_for_skroutz_webhook() {
-	$security = get_option('wpslash_skroutz_smart_cart_security', false );
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	if (isset($_GET['wpslash_skroutz_smart_cart']) && ( sanitize_text_field( wp_unslash( $_GET['wpslash_skroutz_smart_cart'] ) ) == $security )) {
+	$security = get_option('oe_skroutz_smart_cart_security', false );
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended
+	$incoming_token = null;
+	if ( isset( $_GET['oe_skroutz_smart_cart'] ) ) {
+		$incoming_token = sanitize_text_field( wp_unslash( $_GET['oe_skroutz_smart_cart'] ) );
+	} elseif ( isset( $_GET['wpslash_skroutz_smart_cart'] ) ) {
+		$incoming_token = sanitize_text_field( wp_unslash( $_GET['wpslash_skroutz_smart_cart'] ) );
+	}
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+	if ( null !== $incoming_token && ( $incoming_token == $security ) ) {
 		// Read the raw webhook stream
 		$raw_posted_data = file_get_contents( 'php://input' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 
@@ -61,30 +68,30 @@ function skroutz_smart_cart_shop_order_column( $columns ) {
 }
 
 function skroutz_smart_cart_handle_courier_query_var( $query, $query_vars ) {
-	if ( ! empty( $query_vars['wpslash_skroutz_smart_cart_order_code'] ) ) {
+	if ( ! empty( $query_vars['oe_skroutz_smart_cart_order_code'] ) ) {
 		$query['meta_query'][] = array(
-			'key'   => 'wpslash_skroutz_smart_cart_order_code',
-			'value' => esc_attr( $query_vars['wpslash_skroutz_smart_cart_order_code'] ),
+			'key'   => 'oe_skroutz_smart_cart_order_code',
+			'value' => esc_attr( $query_vars['oe_skroutz_smart_cart_order_code'] ),
 		);
 	}
 
-	if ( ! empty( $query_vars['wpslash_skroutz_smart_cart_order_courier_tracking_codes'] ) ) {
+	if ( ! empty( $query_vars['oe_skroutz_smart_cart_order_courier_tracking_codes'] ) ) {
 		$query['meta_query'][] = array(
-			'key'   => 'wpslash_skroutz_smart_cart_order_courier_tracking_codes',
-			'value' => esc_attr( $query_vars['wpslash_skroutz_smart_cart_order_courier_tracking_codes'] ),
+			'key'   => 'oe_skroutz_smart_cart_order_courier_tracking_codes',
+			'value' => esc_attr( $query_vars['oe_skroutz_smart_cart_order_courier_tracking_codes'] ),
 		);
 	}
-	if ( ! empty( $query_vars['wpslash_skroutz_smart_cart_order_courier_tracking_codes_imploded'] ) ) {
+	if ( ! empty( $query_vars['oe_skroutz_smart_cart_order_courier_tracking_codes_imploded'] ) ) {
 		$query['meta_query'][] = array(
-			'key'   => 'wpslash_skroutz_smart_cart_order_courier_tracking_codes_imploded',
-			'value' => esc_attr( $query_vars['wpslash_skroutz_smart_cart_order_courier_tracking_codes_imploded'] ),
+			'key'   => 'oe_skroutz_smart_cart_order_courier_tracking_codes_imploded',
+			'value' => esc_attr( $query_vars['oe_skroutz_smart_cart_order_courier_tracking_codes_imploded'] ),
 		);
 	}
 
-	if ( ! empty( $query_vars['wpslash_skroutz_smart_cart_order_courier'] ) ) {
+	if ( ! empty( $query_vars['oe_skroutz_smart_cart_order_courier'] ) ) {
 		$query['meta_query'][] = array(
-			'key'   => 'wpslash_skroutz_smart_cart_order_courier',
-			'value' => esc_attr( $query_vars['wpslash_skroutz_smart_cart_order_courier'] ),
+			'key'   => 'oe_skroutz_smart_cart_order_courier',
+			'value' => esc_attr( $query_vars['oe_skroutz_smart_cart_order_courier'] ),
 		);
 	}
 
@@ -93,9 +100,9 @@ function skroutz_smart_cart_handle_courier_query_var( $query, $query_vars ) {
 add_filter( 'woocommerce_order_data_store_cpt_get_orders_query', 'skroutz_smart_cart_handle_courier_query_var', 10, 2 );
 
 function skroutz_smart_cart_additional_search_fields( $search_fields ) {
-	$search_fields[] = 'wpslash_skroutz_smart_cart_order_courier';
-	$search_fields[] = 'wpslash_skroutz_smart_cart_order_courier_tracking_codes_imploded';
-	$search_fields[] = 'wpslash_skroutz_smart_cart_order_code';
+	$search_fields[] = 'oe_skroutz_smart_cart_order_courier';
+	$search_fields[] = 'oe_skroutz_smart_cart_order_courier_tracking_codes_imploded';
+	$search_fields[] = 'oe_skroutz_smart_cart_order_code';
 
 	return $search_fields;
 }
@@ -188,11 +195,11 @@ function skroutz_smart_cart_display_commission_in_order_totals( $order_id ) {
 	}
 
 	$currency      = $order->get_currency();
-	$commission    = $order->get_meta( 'wpslash_skroutz_smart_cart_order_commission', true );
-	$paid          = $order->get_meta( 'wpslash_skroutz_smart_cart_order_paid', true );
-	$extra_fees    = $order->get_meta( 'wpslash_skroutz_smart_cart_order_extra_fees', true );
-	$total_fees    = $order->get_meta( 'wpslash_skroutz_smart_cart_order_total_fees', true );
-	$payout_amount = $order->get_meta( 'wpslash_skroutz_smart_cart_order_payout_amount', true );
+	$commission    = $order->get_meta( 'oe_skroutz_smart_cart_order_commission', true );
+	$paid          = $order->get_meta( 'oe_skroutz_smart_cart_order_paid', true );
+	$extra_fees    = $order->get_meta( 'oe_skroutz_smart_cart_order_extra_fees', true );
+	$total_fees    = $order->get_meta( 'oe_skroutz_smart_cart_order_total_fees', true );
+	$payout_amount = $order->get_meta( 'oe_skroutz_smart_cart_order_payout_amount', true );
 
 	$has_commission = ( '' !== $commission && null !== $commission && is_numeric( $commission ) );
 	$is_paid        = ( 'yes' === $paid );

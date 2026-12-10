@@ -37,6 +37,7 @@ if (!function_exists('is_plugin_active_for_network')) {
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', get_option( 'active_plugins' ) ) ) || is_plugin_active_for_network( 'woocommerce/woocommerce.php') ) {
 
+	 require_once __DIR__ . '/inc/migration.php';
 	 require_once __DIR__ . '/inc/functions.php';
 	 require_once __DIR__ . '/inc/additional.php';
 	 require_once __DIR__ . '/inc/hooks.php';

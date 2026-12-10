@@ -5,8 +5,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 function skroutz_smart_cart_register_meta_boxes() {
-	$alternate_skroutz_image_enabled = get_option('wc_settings_tab_wpslash_smart_cart_alternate_image', 'no');
-	$create_field = get_option('wc_settings_tab_wpslash_smart_cart_alternate_image_create_field', 'no');
+	$alternate_skroutz_image_enabled = get_option('wc_settings_tab_oe_smart_cart_alternate_image', 'no');
+	$create_field = get_option('wc_settings_tab_oe_smart_cart_alternate_image_create_field', 'no');
 	if (( 'yes'== $alternate_skroutz_image_enabled ) && ( 'yes'== $create_field )) {
 			add_meta_box( 'skroutz-alternate-image', __( 'Skroutz Alternate Image', 'skroutz-marketplace-xml-for-woocommerce' ), 'skroutz_smart_cart_altenate_image_metabox', 'product', 'side', 'high' );
 
@@ -17,7 +17,7 @@ add_action( 'add_meta_boxes', 'skroutz_smart_cart_register_meta_boxes' );
 function skroutz_smart_cart_altenate_image_metabox() {
 
 		global $post;
-		$saved_image_id = get_post_meta( $post->ID, 'wpslash_skroutz_custom_image', true );
+		$saved_image_id = get_post_meta( $post->ID, 'oe_skroutz_custom_image', true );
 		$saved_url = wp_get_attachment_image_src( $saved_image_id, 'thumbnail' );
 		wp_nonce_field( 'skroutz_smart_cart_metabox_nonce', 'skroutz_smart_cart_nonce' );
 	?>
@@ -47,7 +47,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 				<div>
 			
-					<input type="hidden" name="wpslash_skroutz_custom_image" id="wpslash_skroutz_custom_image" value="<?php echo esc_attr( $saved_image_id ); ?>"><br>
+					<input type="hidden" name="oe_skroutz_custom_image" id="oe_skroutz_custom_image" value="<?php echo esc_attr( $saved_image_id ); ?>"><br>
 
 					
 				</div>
@@ -73,8 +73,8 @@ function skroutz_smart_cart_save_meta( $post_id ) {
 	  return;
 	}
 
-	if ( isset($_POST['wpslash_skroutz_custom_image']) ) {        
-	  update_post_meta($post_id, 'wpslash_skroutz_custom_image', intval( $_POST['wpslash_skroutz_custom_image']));      
+	if ( isset($_POST['oe_skroutz_custom_image']) ) {        
+	  update_post_meta($post_id, 'oe_skroutz_custom_image', intval( $_POST['oe_skroutz_custom_image']));      
 	}  
 }
 add_action('save_post', 'skroutz_smart_cart_save_meta');
@@ -86,8 +86,8 @@ add_action('save_post', 'skroutz_smart_cart_save_meta');
 add_action( 'woocommerce_product_after_variable_attributes', 'skroutz_variation_image_field', 10, 3 );
 
 function skroutz_variation_image_field( $loop, $variation_data, $variation ) {
-	$alternate_skroutz_image_enabled = get_option('wc_settings_tab_wpslash_smart_cart_alternate_image', 'no');
-	$create_field = get_option('wc_settings_tab_wpslash_smart_cart_alternate_image_create_field', 'no');
+	$alternate_skroutz_image_enabled = get_option('wc_settings_tab_oe_smart_cart_alternate_image', 'no');
+	$create_field = get_option('wc_settings_tab_oe_smart_cart_alternate_image_create_field', 'no');
 	if (( 'yes'== $alternate_skroutz_image_enabled ) && ( 'yes'== $create_field )) {
 		?>
 	<div class="skroutz_variation_alternate_image_wrapper">
@@ -99,7 +99,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 
-		$saved_image_id = get_post_meta( $variation->ID, 'wpslash_skroutz_custom_image_variation', true );
+		$saved_image_id = get_post_meta( $variation->ID, 'oe_skroutz_custom_image_variation', true );
 		$saved_url = wp_get_attachment_image_src( $saved_image_id, 'thumbnail' );
 		wp_nonce_field( 'skroutz_smart_cart_metabox_nonce', 'skroutz_smart_cart_nonce' );
 		?>
@@ -129,7 +129,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 				<div>
 			
-					<input type="hidden" name="wpslash_skroutz_custom_image_variation[<?php echo esc_html($loop); ?>]" id="wpslash_skroutz_custom_image_variation_<?php echo esc_html($loop); ?>" value="<?php echo esc_attr( $saved_image_id ); ?>"><br>
+					<input type="hidden" name="oe_skroutz_custom_image_variation[<?php echo esc_html($loop); ?>]" id="oe_skroutz_custom_image_variation_<?php echo esc_html($loop); ?>" value="<?php echo esc_attr( $saved_image_id ); ?>"><br>
 
 					
 				</div>
@@ -148,10 +148,10 @@ function skroutz_save_variation_settings_fields( $variation_id, $loop ) {
 	if ( !isset( $_POST['skroutz_smart_cart_nonce'] ) || !wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['skroutz_smart_cart_nonce'] ) ), 'skroutz_smart_cart_metabox_nonce') ) { 
 	  return;
 	}
-	if ( isset($_POST['wpslash_skroutz_custom_image_variation']) ) {   
+	if ( isset($_POST['oe_skroutz_custom_image_variation']) ) {   
 
-		if ( ! empty( $_POST['wpslash_skroutz_custom_image_variation']) ) {
-			update_post_meta( $variation_id, 'wpslash_skroutz_custom_image_variation', intval( $_POST['wpslash_skroutz_custom_image_variation'] ));
+		if ( ! empty( $_POST['oe_skroutz_custom_image_variation']) ) {
+			update_post_meta( $variation_id, 'oe_skroutz_custom_image_variation', intval( $_POST['oe_skroutz_custom_image_variation'] ));
 		}
 
 	}     

@@ -40,7 +40,7 @@ jQuery(document).ready(function()
                 
 
               var order_id    = jQuery(this).attr('order-id');
-                       jQuery('.wp-list-table #post-'+order_id+' td.column-skroutz_smart_cart, .wp-list-table #post-'+order_id+' td.column-wpslash_skroutz_smart_cart').addClass('loading');
+                       jQuery('.wp-list-table #post-'+order_id+' td.column-skroutz_smart_cart, .wp-list-table #post-'+order_id+' td.column-oe_skroutz_smart_cart').addClass('loading');
 
             var ajax_data ={};
             var vthis = jQuery(this);
@@ -62,7 +62,7 @@ jQuery(document).ready(function()
 
          response = jQuery.parseJSON(response);
 
-             jQuery('.wp-list-table #post-'+order_id+' td.column-skroutz_smart_cart, .wp-list-table #post-'+order_id+' td.column-wpslash_skroutz_smart_cart').removeClass('loading');
+             jQuery('.wp-list-table #post-'+order_id+' td.column-skroutz_smart_cart, .wp-list-table #post-'+order_id+' td.column-oe_skroutz_smart_cart').removeClass('loading');
 
          console.log(response);
          if(response.success)
@@ -107,7 +107,7 @@ jQuery(document).ready(function()
                 
 
               var order_id    = jQuery(this).attr('order-id');
-                       jQuery('.wp-list-table #post-'+order_id+' td.column-skroutz_smart_cart, .wp-list-table #post-'+order_id+' td.column-wpslash_skroutz_smart_cart').addClass('loading');
+                       jQuery('.wp-list-table #post-'+order_id+' td.column-skroutz_smart_cart, .wp-list-table #post-'+order_id+' td.column-oe_skroutz_smart_cart').addClass('loading');
 
             var ajax_data ={};
             var vthis = jQuery(this);
@@ -156,7 +156,7 @@ jQuery(document).ready(function()
 
 
         // jQuery(this).prop("disabled", false);
-    jQuery('.wp-list-table #post-'+order_id+' td.column-skroutz_smart_cart, .wp-list-table #post-'+order_id+' td.column-wpslash_skroutz_smart_cart').removeClass('loading');
+    jQuery('.wp-list-table #post-'+order_id+' td.column-skroutz_smart_cart, .wp-list-table #post-'+order_id+' td.column-oe_skroutz_smart_cart').removeClass('loading');
 
         
 
@@ -172,7 +172,7 @@ jQuery(document).ready(function()
 
               function skroutz_smart_cart_refesh_shoporder(order_id)
         {
-                jQuery('.wp-list-table #post-'+order_id+' td.column-skroutz_smart_cart, .wp-list-table #post-'+order_id+' td.column-wpslash_skroutz_smart_cart').addClass('loading');
+                jQuery('.wp-list-table #post-'+order_id+' td.column-skroutz_smart_cart, .wp-list-table #post-'+order_id+' td.column-oe_skroutz_smart_cart').addClass('loading');
 
 
             var ajax_data ={};
@@ -199,8 +199,8 @@ jQuery(document).ready(function()
               setTimeout(
                       function() 
                       {
-                       jQuery('#post-'+order_id+' .column-skroutz_smart_cart, #post-'+order_id+' .column-wpslash_skroutz_smart_cart').html(response.html);
-                       jQuery('.wp-list-table tr#post-'+order_id+' td.column-skroutz_smart_cart, .wp-list-table tr#post-'+order_id+' td.column-wpslash_skroutz_smart_cart').removeClass('loading');
+                       jQuery('#post-'+order_id+' .column-skroutz_smart_cart, #post-'+order_id+' .column-oe_skroutz_smart_cart').html(response.html);
+                       jQuery('.wp-list-table tr#post-'+order_id+' td.column-skroutz_smart_cart, .wp-list-table tr#post-'+order_id+' td.column-oe_skroutz_smart_cart').removeClass('loading');
 
                       }, 10000);
               

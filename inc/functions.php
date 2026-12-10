@@ -38,12 +38,12 @@ function skroutz_init_gateway_class() {
 //αρχικό πλαγίν
 
 function skroutz_smart_cart_order_process_order( $skroutz_order_data ) {
-	$unique_id = get_option( 'wc_settings_tab_wpslash_smart_cart_unique_id', 'id' );
-	$unique_id_custom_field = get_option( 'wc_settings_tab_wpslash_smart_cart_unique_id_custom_field', '' );
+	$unique_id = get_option( 'wc_settings_tab_oe_smart_cart_unique_id', 'id' );
+	$unique_id_custom_field = get_option( 'wc_settings_tab_oe_smart_cart_unique_id_custom_field', '' );
 
 	$order = array();
 
-	$default_order_status = str_replace('wc-', '', get_option( 'wc_settings_tab_wpslash_smart_cart_not_accepted_status', 'wc-on-hold' ));
+	$default_order_status = str_replace('wc-', '', get_option( 'wc_settings_tab_oe_smart_cart_not_accepted_status', 'wc-on-hold' ));
 
 	$order['address']['first_name'] = $skroutz_order_data['order']['customer']['first_name'];
 	$order['address']['last_name'] = $skroutz_order_data['order']['customer']['last_name'];
@@ -265,7 +265,7 @@ $orders = array();
 		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 		'meta_query' => array(
 			array(
-								'key' => 'wpslash_skroutz_smart_cart_order_code',
+								'key' => 'oe_skroutz_smart_cart_order_code',
 								 'value' => $data['skroutz_data']['code'],
 
 			),
@@ -277,7 +277,7 @@ $orders = array();
 
 
 	} else {
-		$orders = wc_get_orders( array( 'wpslash_skroutz_smart_cart_order_code' => $data['skroutz_data']['code'], 'return'        => 'ids' ) );
+		$orders = wc_get_orders( array( 'oe_skroutz_smart_cart_order_code' => $data['skroutz_data']['code'], 'return'        => 'ids' ) );
 	}
 
 
@@ -368,45 +368,45 @@ $orders = array();
 		}
 
 
-	 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order', 'yes' );
-	 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_accepted', $accepted  );
-	 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_courier', $data['skroutz_data']['courier'] );
-	 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_state', $data['skroutz_data']['state'] );
+	 $order->update_meta_data( 'oe_skroutz_smart_cart_order', 'yes' );
+	 $order->update_meta_data( 'oe_skroutz_smart_cart_order_accepted', $accepted  );
+	 $order->update_meta_data( 'oe_skroutz_smart_cart_order_courier', $data['skroutz_data']['courier'] );
+	 $order->update_meta_data( 'oe_skroutz_smart_cart_order_state', $data['skroutz_data']['state'] );
 
 		if ( isset( $data['skroutz_data']['commission'] ) && is_numeric( $data['skroutz_data']['commission'] ) ) {
-			$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_commission', (float) $data['skroutz_data']['commission'] );
+			$order->update_meta_data( 'oe_skroutz_smart_cart_order_commission', (float) $data['skroutz_data']['commission'] );
 		}
 
 		if ($data['skroutz_data']['courier_tracking_codes']) {
-			$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_courier_tracking_codes', $data['skroutz_data']['courier_tracking_codes']  );
-			$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_courier_tracking_codes_imploded', implode(',', $data['skroutz_data']['courier_tracking_codes'])  );
+			$order->update_meta_data( 'oe_skroutz_smart_cart_order_courier_tracking_codes', $data['skroutz_data']['courier_tracking_codes']  );
+			$order->update_meta_data( 'oe_skroutz_smart_cart_order_courier_tracking_codes_imploded', implode(',', $data['skroutz_data']['courier_tracking_codes'])  );
 
 		}
 
 
 		if ($data['skroutz_data']['courier_voucher']) {
-			$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_courier_voucher', $data['skroutz_data']['courier_voucher']  );
+			$order->update_meta_data( 'oe_skroutz_smart_cart_order_courier_voucher', $data['skroutz_data']['courier_voucher']  );
 
 		}
 		if ($data['gift_wrap']) {
 
-			  $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_gift_wrap', 'yes');
+			  $order->update_meta_data( 'oe_skroutz_smart_cart_order_gift_wrap', 'yes');
 
 		}
 
 		if ($data['invoice']) {
-			 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_invoice', 'yes' );
+			 $order->update_meta_data( 'oe_skroutz_smart_cart_order_invoice', 'yes' );
 			 
-			 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_invoice_company', $data['invoice_company'] );
-			 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_invoice_profession', $data['invoice_profession'] );
+			 $order->update_meta_data( 'oe_skroutz_smart_cart_order_invoice_company', $data['invoice_company'] );
+			 $order->update_meta_data( 'oe_skroutz_smart_cart_order_invoice_profession', $data['invoice_profession'] );
 
-			 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_invoice_vat', $data['invoice_vat'] );
+			 $order->update_meta_data( 'oe_skroutz_smart_cart_order_invoice_vat', $data['invoice_vat'] );
 
-			 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_invoice_doy', $data['invoice_doy'] );
-			 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_invoice_address', $data['invoice_address'] );
-			 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_invoice_zip', $data['invoice_zip'] );
-			 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_invoice_city', $data['invoice_city'] );
-			 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_invoice_region', $data['invoice_region'] );
+			 $order->update_meta_data( 'oe_skroutz_smart_cart_order_invoice_doy', $data['invoice_doy'] );
+			 $order->update_meta_data( 'oe_skroutz_smart_cart_order_invoice_address', $data['invoice_address'] );
+			 $order->update_meta_data( 'oe_skroutz_smart_cart_order_invoice_zip', $data['invoice_zip'] );
+			 $order->update_meta_data( 'oe_skroutz_smart_cart_order_invoice_city', $data['invoice_city'] );
+			 $order->update_meta_data( 'oe_skroutz_smart_cart_order_invoice_region', $data['invoice_region'] );
 
 			 $order->update_meta_data( '_billing_timologio', 'Y' );
 			 
@@ -430,10 +430,10 @@ $orders = array();
 
 
 
-			 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_invoice_vat_exclusion_requested', 'yes');
-			 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_invoice_vat_exclusion_id_type', $data['invoice_vat_exclusion_id_type'] );
-			 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_invoice_vat_exclusion_id_number', $data['invoice_vat_exclusion_id_number'] );
-			 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_invoice_vat_exclusion_otp', $data['invoice_vat_exclusion_otp'] );
+			 $order->update_meta_data( 'oe_skroutz_smart_cart_order_invoice_vat_exclusion_requested', 'yes');
+			 $order->update_meta_data( 'oe_skroutz_smart_cart_order_invoice_vat_exclusion_id_type', $data['invoice_vat_exclusion_id_type'] );
+			 $order->update_meta_data( 'oe_skroutz_smart_cart_order_invoice_vat_exclusion_id_number', $data['invoice_vat_exclusion_id_number'] );
+			 $order->update_meta_data( 'oe_skroutz_smart_cart_order_invoice_vat_exclusion_otp', $data['invoice_vat_exclusion_otp'] );
 
 
 				
@@ -443,12 +443,12 @@ $orders = array();
 
 
 
-	 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_code', $data['skroutz_data']['code'] );
-	 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_accept_options', json_encode($data['skroutz_data']['accept_options']) );    
-	 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_reject_options', json_encode($data['skroutz_data']['reject_options']) );    
-	 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_line_items', json_encode($data['skroutz_data']['skroutz_line_items']) );    
+	 $order->update_meta_data( 'oe_skroutz_smart_cart_order_code', $data['skroutz_data']['code'] );
+	 $order->update_meta_data( 'oe_skroutz_smart_cart_order_accept_options', json_encode($data['skroutz_data']['accept_options']) );    
+	 $order->update_meta_data( 'oe_skroutz_smart_cart_order_reject_options', json_encode($data['skroutz_data']['reject_options']) );    
+	 $order->update_meta_data( 'oe_skroutz_smart_cart_order_line_items', json_encode($data['skroutz_data']['skroutz_line_items']) );    
 
-	 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_expires_at', $data['skroutz_data']['expires_at'] );    
+	 $order->update_meta_data( 'oe_skroutz_smart_cart_order_expires_at', $data['skroutz_data']['expires_at'] );    
 
 
 		if ( isset($data['order_status']) ) {
@@ -456,12 +456,12 @@ $orders = array();
 		}
 	$order_id = $order->save();
 
-	$skroutz_auto_accept = get_option('wc_settings_tab_wpslash_smart_cart_auto_accept', false);
+	$skroutz_auto_accept = get_option('wc_settings_tab_oe_smart_cart_auto_accept', false);
 		if ('yes' == $skroutz_auto_accept) {
 	
 
-		$skroutz_order = get_post_meta($order_id, 'wpslash_skroutz_smart_cart_order_code', true);
-		$api_token  = get_option( 'wc_settings_tab_wpslash_smart_cart_api_token', false );
+		$skroutz_order = get_post_meta($order_id, 'oe_skroutz_smart_cart_order_code', true);
+		$api_token  = get_option( 'wc_settings_tab_oe_smart_cart_api_token', false );
 
 		$post_data = array(
 			'number_of_parcels' => 1,
@@ -478,7 +478,7 @@ $orders = array();
 			),
 			'body'    => wp_json_encode( $post_data ),
 		) );
-		$after_accepted_status = str_replace('wc-', '', get_option( 'wc_settings_tab_wpslash_smart_cart_accepted_status', 'wc-processing' ));
+		$after_accepted_status = str_replace('wc-', '', get_option( 'wc_settings_tab_oe_smart_cart_accepted_status', 'wc-processing' ));
 
 		$order->update_status($after_accepted_status);
 		$order->save();
@@ -501,7 +501,7 @@ $orders = array();
 function skroutz_smart_cart_update_order( $data ) {
 
 
-		/*  $orders = wc_get_orders( array( 'wpslash_skroutz_smart_cart_order_code' => $data['skroutz_data']['code'],     'return'        => 'ids' ) );
+		/*  $orders = wc_get_orders( array( 'oe_skroutz_smart_cart_order_code' => $data['skroutz_data']['code'],     'return'        => 'ids' ) );
 			$order_id = $orders[0];
 			$order = wc_get_order($order_id);
 			if ( $order ) {
@@ -520,7 +520,7 @@ function skroutz_smart_cart_update_order( $data ) {
 				}
 			}
 
-			$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_line_items', json_encode($data['skroutz_data']['skroutz_line_items']) );
+			$order->update_meta_data( 'oe_skroutz_smart_cart_order_line_items', json_encode($data['skroutz_data']['skroutz_line_items']) );
 			$order_id = $order->save();*/
 
 	$data['changes']['state'] = array( 'new'=> $data['skroutz_data']['state'] );
@@ -537,7 +537,7 @@ function skroutz_smart_cart_update_order( $data ) {
 					// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 					'meta_query' => array(
 						array(
-							'key' => 'wpslash_skroutz_smart_cart_order_code',
+							'key' => 'oe_skroutz_smart_cart_order_code',
 							'value' => $data['skroutz_data']['code'],
 
 
@@ -551,7 +551,7 @@ function skroutz_smart_cart_update_order( $data ) {
 
 
 		} else {
-			$orders = wc_get_orders( array( 'wpslash_skroutz_smart_cart_order_code' => $data['skroutz_data']['code'], 'return'        => 'ids' ) );
+			$orders = wc_get_orders( array( 'oe_skroutz_smart_cart_order_code' => $data['skroutz_data']['code'], 'return'        => 'ids' ) );
 		}
 
 			$order_id = $orders[0];
@@ -573,27 +573,27 @@ function skroutz_smart_cart_update_order( $data ) {
 				}
 			}
 
-			$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_line_items', json_encode($data['skroutz_data']['skroutz_line_items']) );
+			$order->update_meta_data( 'oe_skroutz_smart_cart_order_line_items', json_encode($data['skroutz_data']['skroutz_line_items']) );
 
 			if ( isset( $data['skroutz_data']['commission'] ) && is_numeric( $data['skroutz_data']['commission'] ) ) {
-				$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_commission', (float) $data['skroutz_data']['commission'] );
+				$order->update_meta_data( 'oe_skroutz_smart_cart_order_commission', (float) $data['skroutz_data']['commission'] );
 			}
 
 		foreach ($data['changes'] as $changed_key => $values) {
 
-				$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_' . $changed_key, $values['new'] );
+				$order->update_meta_data( 'oe_skroutz_smart_cart_order_' . $changed_key, $values['new'] );
 
 			if ('courier_tracking_codes' == $changed_key) {
-				$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_' . $changed_key . '_imploded', implode(',', $values['new']) );
+				$order->update_meta_data( 'oe_skroutz_smart_cart_order_' . $changed_key . '_imploded', implode(',', $values['new']) );
  
 			}
 			if ('state' == $changed_key) {
 				if ('accepted' == $values['new']) {
-					 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_accepted', 'yes' );
+					 $order->update_meta_data( 'oe_skroutz_smart_cart_order_accepted', 'yes' );
 
 				}
 				if ('dispatched' == $values['new']) {
-					 $order->update_meta_data( 'wpslash_skroutz_smart_cart_order_accepted', 'yes' );
+					 $order->update_meta_data( 'oe_skroutz_smart_cart_order_accepted', 'yes' );
 					 $order->update_status( 'completed' );
 
 				}
@@ -604,11 +604,11 @@ function skroutz_smart_cart_update_order( $data ) {
 						$order->update_status( 'cancelled', esc_html__('Order has been Rejected from Skroutz', 'skroutz-marketplace-xml-for-woocommerce') );
 				}
 
-				$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_state', $values['new'] );
+				$order->update_meta_data( 'oe_skroutz_smart_cart_order_state', $values['new'] );
 
 			}
 			if (is_array($values['new'])) {
-				$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_' . $changed_key . '_imploded', implode(',', $values['new']) );
+				$order->update_meta_data( 'oe_skroutz_smart_cart_order_' . $changed_key . '_imploded', implode(',', $values['new']) );
 	
 			}
 
@@ -616,17 +616,17 @@ function skroutz_smart_cart_update_order( $data ) {
 
 	   /*     if(!empty($data["skroutz_data"]["courier"]))
 			{
-			$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_courier', $data["skroutz_data"]["courier"] );
+			$order->update_meta_data( 'oe_skroutz_smart_cart_order_courier', $data["skroutz_data"]["courier"] );
 
 			}
 			if(!empty($data["skroutz_data"]["courier_tracking_codes"]))
 			{
-			$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_courier_tracking_codes', $data["skroutz_data"]["courier_tracking_codes"] );
+			$order->update_meta_data( 'oe_skroutz_smart_cart_order_courier_tracking_codes', $data["skroutz_data"]["courier_tracking_codes"] );
 
 			}
 			if(!empty($data["skroutz_data"]["courier_voucher"]))
 			{
-			$order->update_meta_data( 'wpslash_skroutz_smart_cart_order_courier_voucher', $data["skroutz_data"]["courier_voucher"] );
+			$order->update_meta_data( 'oe_skroutz_smart_cart_order_courier_voucher', $data["skroutz_data"]["courier_voucher"] );
 
 			}*/
 			$order_id = $order->save();
@@ -640,38 +640,38 @@ function skroutz_smart_cart_update_order( $data ) {
 function skroutz_smart_cart_shoporder( $order_id ) {
 		$order = wc_get_order($order_id);
 		$order_status = $order->get_status();
-		$skroutz_order = $order->get_meta( 'wpslash_skroutz_smart_cart_order', true);
-		$skroutz_order_accepted = $order->get_meta( 'wpslash_skroutz_smart_cart_order_accepted', true);
-		$skroutz_order_code = $order->get_meta( 'wpslash_skroutz_smart_cart_order_code', true);
-		$skroutz_accept_options = json_decode($order->get_meta( 'wpslash_skroutz_smart_cart_order_accept_options', true), true);
-		$skroutz_reject_options = json_decode($order->get_meta( 'wpslash_skroutz_smart_cart_order_reject_options', true), true);
-		$skroutz_voucher = $order->get_meta( 'wpslash_skroutz_smart_cart_order_courier_voucher', true);
-		$skroutz_courier= $order->get_meta( 'wpslash_skroutz_smart_cart_order_courier', true);
-		$skroutz_courier_tracking_codes= $order->get_meta( 'wpslash_skroutz_smart_cart_order_courier_tracking_codes', true);
-		$skroutz_invoice= $order->get_meta( 'wpslash_skroutz_smart_cart_order_invoice', true);
-		$skroutz_gift_wrap= $order->get_meta( 'wpslash_skroutz_smart_cart_order_gift_wrap', true);
+		$skroutz_order = $order->get_meta( 'oe_skroutz_smart_cart_order', true);
+		$skroutz_order_accepted = $order->get_meta( 'oe_skroutz_smart_cart_order_accepted', true);
+		$skroutz_order_code = $order->get_meta( 'oe_skroutz_smart_cart_order_code', true);
+		$skroutz_accept_options = json_decode($order->get_meta( 'oe_skroutz_smart_cart_order_accept_options', true), true);
+		$skroutz_reject_options = json_decode($order->get_meta( 'oe_skroutz_smart_cart_order_reject_options', true), true);
+		$skroutz_voucher = $order->get_meta( 'oe_skroutz_smart_cart_order_courier_voucher', true);
+		$skroutz_courier= $order->get_meta( 'oe_skroutz_smart_cart_order_courier', true);
+		$skroutz_courier_tracking_codes= $order->get_meta( 'oe_skroutz_smart_cart_order_courier_tracking_codes', true);
+		$skroutz_invoice= $order->get_meta( 'oe_skroutz_smart_cart_order_invoice', true);
+		$skroutz_gift_wrap= $order->get_meta( 'oe_skroutz_smart_cart_order_gift_wrap', true);
 
-		$order_state = $order->get_meta( 'wpslash_skroutz_smart_cart_order_state', true);
-		$skroutz_commission = $order->get_meta( 'wpslash_skroutz_smart_cart_order_commission', true );
-		$skroutz_paid = $order->get_meta( 'wpslash_skroutz_smart_cart_order_paid', true );
-		$skroutz_extra_fees_total = $order->get_meta( 'wpslash_skroutz_smart_cart_order_extra_fees_total', true );
-		$skroutz_payout_amount = $order->get_meta( 'wpslash_skroutz_smart_cart_order_payout_amount', true );
-		$skroutz_total_fees = $order->get_meta( 'wpslash_skroutz_smart_cart_order_total_fees', true );
+		$order_state = $order->get_meta( 'oe_skroutz_smart_cart_order_state', true);
+		$skroutz_commission = $order->get_meta( 'oe_skroutz_smart_cart_order_commission', true );
+		$skroutz_paid = $order->get_meta( 'oe_skroutz_smart_cart_order_paid', true );
+		$skroutz_extra_fees_total = $order->get_meta( 'oe_skroutz_smart_cart_order_extra_fees_total', true );
+		$skroutz_payout_amount = $order->get_meta( 'oe_skroutz_smart_cart_order_payout_amount', true );
+		$skroutz_total_fees = $order->get_meta( 'oe_skroutz_smart_cart_order_total_fees', true );
 
-		$skroutz_invoice_company= $order->get_meta( 'wpslash_skroutz_smart_cart_order_invoice_company', true);
-		$skroutz_invoice_profession= $order->get_meta( 'wpslash_skroutz_smart_cart_order_invoice_profession', true);
-		$skroutz_invoice_vat= $order->get_meta( 'wpslash_skroutz_smart_cart_order_invoice_vat', true);
-		$skroutz_invoice_doy= $order->get_meta( 'wpslash_skroutz_smart_cart_order_invoice_doy', true);
-		$skroutz_invoice_address= $order->get_meta( 'wpslash_skroutz_smart_cart_order_invoice_address', true);
-		$skroutz_invoice_zip= $order->get_meta( 'wpslash_skroutz_smart_cart_order_invoice_zip', true);
-		$skroutz_invoice_city= $order->get_meta( 'wpslash_skroutz_smart_cart_order_invoice_city', true);
-		$skroutz_invoice_region= $order->get_meta( 'wpslash_skroutz_smart_cart_order_invoice_region', true);
+		$skroutz_invoice_company= $order->get_meta( 'oe_skroutz_smart_cart_order_invoice_company', true);
+		$skroutz_invoice_profession= $order->get_meta( 'oe_skroutz_smart_cart_order_invoice_profession', true);
+		$skroutz_invoice_vat= $order->get_meta( 'oe_skroutz_smart_cart_order_invoice_vat', true);
+		$skroutz_invoice_doy= $order->get_meta( 'oe_skroutz_smart_cart_order_invoice_doy', true);
+		$skroutz_invoice_address= $order->get_meta( 'oe_skroutz_smart_cart_order_invoice_address', true);
+		$skroutz_invoice_zip= $order->get_meta( 'oe_skroutz_smart_cart_order_invoice_zip', true);
+		$skroutz_invoice_city= $order->get_meta( 'oe_skroutz_smart_cart_order_invoice_city', true);
+		$skroutz_invoice_region= $order->get_meta( 'oe_skroutz_smart_cart_order_invoice_region', true);
 
-		$skroutz_invoice_vat_exclusion_requested= $order->get_meta( 'wpslash_skroutz_smart_cart_order_invoice_vat_exclusion_requested', true);
-		$skroutz_invoice_vat_exclusion_id_type= $order->get_meta( 'wpslash_skroutz_smart_cart_order_invoice_vat_exclusion_id_type', true);
-		$skroutz_invoice_vat_exclusion_id_number= $order->get_meta( 'wpslash_skroutz_smart_cart_order_invoice_vat_exclusion_id_number', true);
-		$skroutz_invoice_vat_exclusion_otp= $order->get_meta( 'wpslash_skroutz_smart_cart_order_invoice_vat_exclusion_otp', true);
-		$skroutz_line_items  = json_decode($order->get_meta( 'wpslash_skroutz_smart_cart_order_line_items', true), true);
+		$skroutz_invoice_vat_exclusion_requested= $order->get_meta( 'oe_skroutz_smart_cart_order_invoice_vat_exclusion_requested', true);
+		$skroutz_invoice_vat_exclusion_id_type= $order->get_meta( 'oe_skroutz_smart_cart_order_invoice_vat_exclusion_id_type', true);
+		$skroutz_invoice_vat_exclusion_id_number= $order->get_meta( 'oe_skroutz_smart_cart_order_invoice_vat_exclusion_id_number', true);
+		$skroutz_invoice_vat_exclusion_otp= $order->get_meta( 'oe_skroutz_smart_cart_order_invoice_vat_exclusion_otp', true);
+		$skroutz_line_items  = json_decode($order->get_meta( 'oe_skroutz_smart_cart_order_line_items', true), true);
 
 
 	?>	
@@ -916,7 +916,7 @@ function skroutz_smart_cart_states( $state = '' ) {
 }
 
 function skroutz_get_product_id_by_custom_field( $field ) {
-	$unique_id_custom_field = get_option( 'wc_settings_tab_wpslash_smart_cart_unique_id_custom_field', '_sku' );
+	$unique_id_custom_field = get_option( 'wc_settings_tab_oe_smart_cart_unique_id_custom_field', '_sku' );
 
 
 	$args = array(

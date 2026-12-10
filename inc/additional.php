@@ -20,8 +20,8 @@ function skroutz_smart_cart_enqueue_styles( $hook ) {
 
 	if ( $is_order_screen ) {
 
-		wp_enqueue_style( 'skroutz-smart-cart-css', WPSSSC_DIR_URL . 'css/main.css', array(), '1.1.6', 'all' );
-		wp_enqueue_script( 'skroutz-smart-cart-js', WPSSSC_DIR_URL . 'js/main.js', array( 'jquery' ), '0.1.1', true );
+		wp_enqueue_style( 'skroutz-smart-cart-css', WPSSSC_DIR_URL . 'css/main.css', array(), '1.1.7', 'all' );
+		wp_enqueue_script( 'skroutz-smart-cart-js', WPSSSC_DIR_URL . 'js/main.js', array( 'jquery' ), '0.1.2', true );
 		wp_localize_script( 'skroutz-smart-cart-js', 'skroutz_smart_cart_order_obj',
 			array( 
 				'ajaxurl'  => admin_url( 'admin-ajax.php' ),
@@ -33,7 +33,7 @@ function skroutz_smart_cart_enqueue_styles( $hook ) {
 	if ('product' === $typenow) {
 
 		wp_enqueue_style('skroutz-smart-cart-product-css', WPSSSC_DIR_URL . '/css/product.css', array(), '0.1.0', 'all');
-		wp_enqueue_script('skroutz-smart-cart-product-js', WPSSSC_DIR_URL . '/js/product.js', array( 'jquery' ), '0.1.0', true);
+		wp_enqueue_script('skroutz-smart-cart-product-js', WPSSSC_DIR_URL . '/js/product.js', array( 'jquery' ), '0.1.1', true);
 		wp_localize_script( 'skroutz-smart-cart-product-js', 'skroutz_smart_cart_product_obj',
 			array( 
 				'ajaxurl' => admin_url( 'admin-ajax.php' ),
@@ -46,8 +46,8 @@ function skroutz_smart_cart_enqueue_styles( $hook ) {
 	}
 
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	if ('woocommerce_page_wc-settings' === $hook && isset($_GET['tab']) && ( 'wpslash_skroutz_smart_cart' === $_GET['tab'] )) {
-		wp_register_script( 'skroutz-smart-cart-wc-settings', WPSSSC_DIR_URL . 'js/settings.js', array( 'jquery', 'select2' ), '2.0.0', true );
+	if ('woocommerce_page_wc-settings' === $hook && isset($_GET['tab']) && ( 'oe_skroutz_smart_cart' === $_GET['tab'] )) {
+		wp_register_script( 'skroutz-smart-cart-wc-settings', WPSSSC_DIR_URL . 'js/settings.js', array( 'jquery', 'select2' ), '2.0.1', true );
 		wp_enqueue_script( 'skroutz-smart-cart-wc-settings' );
 	}
 }
