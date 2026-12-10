@@ -751,18 +751,106 @@ function skroutz_smart_cart_process_payout_csv( $raw_content, $filename = 'skrou
 		}
 
 		$previous_filename = (string) $order->get_meta( 'oe_skroutz_smart_cart_order_payout_filename', true );
+		$processed_files   = $order->get_meta( 'oe_skroutz_smart_cart_order_payout_files', true );
+		if ( ! is_array( $processed_files ) ) {
+			$processed_files = array();
+		}
+		if ( '' !== $previous_filename && ! in_array( $previous_filename, $processed_files, true ) ) {
+			$processed_files[] = $previous_filename;
+		}
+		$already_processed = in_array( $filename_clean, $processed_files, true );
+
+		$existing_commission_raw    = $order->get_meta( 'oe_skroutz_smart_cart_order_commission', true );
+		$existing_commission        = ( '' !== $existing_commission_raw && null !== $existing_commission_raw && is_numeric( $existing_commission_raw ) ) ? (float) $existing_commission_raw : null;
+		$existing_products_cost_raw = $order->get_meta( 'oe_skroutz_smart_cart_order_payout_products_cost', true );
+		$existing_products_cost     = ( '' !== $existing_products_cost_raw && null !== $existing_products_cost_raw && is_numeric( $existing_products_cost_raw ) ) ? (float) $existing_products_cost_raw : null;
+		$existing_payout_raw        = $order->get_meta( 'oe_skroutz_smart_cart_order_payout_amount', true );
+		$existing_payout            = ( '' !== $existing_payout_raw && null !== $existing_payout_raw && is_numeric( $existing_payout_raw ) ) ? (float) $existing_payout_raw : null;
+		$existing_extra_fees        = $order->get_meta( 'oe_skroutz_smart_cart_order_extra_fees', true );
+		if ( ! is_array( $existing_extra_fees ) ) {
+			$existing_extra_fees = array();
+		}
+		$existing_paid_at = (string) $order->get_meta( 'oe_skroutz_smart_cart_order_paid_at', true );
+
+		// Merge multi-week split payouts (e.g. Week A has only management_cost, Week B has service_commission & payout)
+		// without letting incoming zeros overwrite previously stored non-zero amounts regardless of import order.
+		$preserved_existing = false;
+
+		if ( abs( $row['service_commission'] ) > 0.00001 ) {
+			$merged_commission = $row['service_commission'];
+		} elseif ( null !== $existing_commission && abs( $existing_commission ) > 0.00001 ) {
+			$merged_commission  = $existing_commission;
+			$preserved_existing = true;
+		} else {
+			$merged_commission = $row['service_commission'];
+		}
+
+		if ( abs( $row['products_cost'] ) > 0.00001 ) {
+			$merged_products_cost = $row['products_cost'];
+		} elseif ( null !== $existing_products_cost && abs( $existing_products_cost ) > 0.00001 ) {
+			$merged_products_cost = $existing_products_cost;
+			$preserved_existing   = true;
+		} else {
+			$merged_products_cost = $row['products_cost'];
+		}
+
+		$merged_extra_fees = array();
+		foreach ( $existing_extra_fees as $fee_key => $fee_amount ) {
+			if ( is_numeric( $fee_amount ) && abs( (float) $fee_amount ) > 0.00001 ) {
+				$merged_extra_fees[ $fee_key ] = (float) $fee_amount;
+				if ( ! array_key_exists( $fee_key, $row['extra_fees'] ) ) {
+					$preserved_existing = true;
+				}
+			}
+		}
+		foreach ( $row['extra_fees'] as $fee_key => $fee_amount ) {
+			if ( is_numeric( $fee_amount ) && abs( (float) $fee_amount ) > 0.00001 ) {
+				$merged_extra_fees[ $fee_key ] = (float) $fee_amount;
+			}
+		}
+
+		$merged_extra_fees_total = round( array_sum( $merged_extra_fees ), 2 );
+		$merged_total_fees       = round( $merged_commission + $merged_extra_fees_total, 2 );
+
+		if ( $preserved_existing ) {
+			if ( $merged_products_cost > 0.00001 ) {
+				$merged_payout_amount = round( $merged_products_cost - $merged_total_fees, 2 );
+			} elseif ( abs( $row['payout_amount'] ) > 0.00001 ) {
+				$merged_payout_amount = $row['payout_amount'];
+			} elseif ( null !== $existing_payout ) {
+				$merged_payout_amount = $existing_payout;
+			} else {
+				$merged_payout_amount = $row['payout_amount'];
+			}
+		} else {
+			$merged_payout_amount = $row['payout_amount'];
+		}
+
+		$merged_paid_at = $paid_at;
+		if ( '' !== $existing_paid_at ) {
+			$existing_ts = strtotime( $existing_paid_at );
+			$incoming_ts = strtotime( $paid_at );
+			if ( false !== $existing_ts && ( false === $incoming_ts || $existing_ts > $incoming_ts ) ) {
+				$merged_paid_at = $existing_paid_at;
+			}
+		}
+
+		if ( ! in_array( $filename_clean, $processed_files, true ) ) {
+			$processed_files[] = $filename_clean;
+		}
 
 		$order->update_meta_data( 'oe_skroutz_smart_cart_order_paid', 'yes' );
-		$order->update_meta_data( 'oe_skroutz_smart_cart_order_paid_at', $paid_at );
-		$order->update_meta_data( 'oe_skroutz_smart_cart_order_payout_amount', $row['payout_amount'] );
-		$order->update_meta_data( 'oe_skroutz_smart_cart_order_payout_products_cost', $row['products_cost'] );
-		$order->update_meta_data( 'oe_skroutz_smart_cart_order_commission', $row['service_commission'] );
-		$order->update_meta_data( 'oe_skroutz_smart_cart_order_extra_fees', $row['extra_fees'] );
-		$order->update_meta_data( 'oe_skroutz_smart_cart_order_extra_fees_total', $row['extra_fees_total'] );
-		$order->update_meta_data( 'oe_skroutz_smart_cart_order_total_fees', $row['total_fees'] );
+		$order->update_meta_data( 'oe_skroutz_smart_cart_order_paid_at', $merged_paid_at );
+		$order->update_meta_data( 'oe_skroutz_smart_cart_order_payout_amount', $merged_payout_amount );
+		$order->update_meta_data( 'oe_skroutz_smart_cart_order_payout_products_cost', $merged_products_cost );
+		$order->update_meta_data( 'oe_skroutz_smart_cart_order_commission', $merged_commission );
+		$order->update_meta_data( 'oe_skroutz_smart_cart_order_extra_fees', $merged_extra_fees );
+		$order->update_meta_data( 'oe_skroutz_smart_cart_order_extra_fees_total', $merged_extra_fees_total );
+		$order->update_meta_data( 'oe_skroutz_smart_cart_order_total_fees', $merged_total_fees );
 		$order->update_meta_data( 'oe_skroutz_smart_cart_order_payout_filename', $filename_clean );
+		$order->update_meta_data( 'oe_skroutz_smart_cart_order_payout_files', array_values( array_unique( $processed_files ) ) );
 
-		if ( $previous_filename !== $filename_clean ) {
+		if ( ! $already_processed ) {
 			$note_parts = array(
 				sprintf(
 					/* translators: 1: Skroutz order code, 2: CSV filename */
@@ -770,12 +858,15 @@ function skroutz_smart_cart_process_payout_csv( $raw_content, $filename = 'skrou
 					$row['order_code'],
 					$filename_clean
 				),
-				sprintf(
+			);
+
+			if ( abs( $row['service_commission'] ) > 0.00001 || empty( $row['extra_fees'] ) ) {
+				$note_parts[] = sprintf(
 					/* translators: %s: service commission amount */
 					__( 'Προμήθεια υπηρεσίας: %s €', 'skroutz-marketplace-xml-for-woocommerce' ),
 					number_format( $row['service_commission'], 2, '.', '' )
-				),
-			);
+				);
+			}
 
 			foreach ( $row['extra_fees'] as $fee_key => $fee_amount ) {
 				$label        = isset( $fee_labels[ $fee_key ] ) ? $fee_labels[ $fee_key ] : $fee_key;
@@ -835,7 +926,7 @@ const SKROUTZ_CONFIG = {
 // Κεντρική συνάρτηση: Βάλτε Time-driven Trigger (π.χ. ανά 1 ώρα ή 1 φορά την ημέρα)
 function syncSkroutzPayouts() {
   const searchQuery = \'subject:"Πραγματοποιήθηκε πληρωμή για τις ολοκληρωμένες παραγγελίες σας" has:attachment -label:\' + SKROUTZ_CONFIG.LABEL_NAME;
-  const threads = GmailApp.search(searchQuery, 0, 10);
+  const threads = GmailApp.search(searchQuery, 0, 10).reverse();
   Logger.log("[Skroutz Payout] Βρέθηκαν threads: " + threads.length + " (query: " + searchQuery + ")");
   if (threads.length === 0) return;
 
